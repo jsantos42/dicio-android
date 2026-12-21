@@ -5,18 +5,18 @@ import org.dicio.skill.skill.AlwaysBestScore
 import org.dicio.skill.skill.AlwaysWorstScore
 import org.dicio.skill.skill.Score
 import org.dicio.skill.skill.Skill
+import org.dicio.skill.skill.SkillInfo
 import org.dicio.skill.skill.SkillOutput
 import org.dicio.skill.skill.Specificity
-import org.dicio.skill.standard.StandardRecognizerData
-import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.util.StringUtils
 
 class ContactChooserName internal constructor(
+    correspondingSkillInfo: SkillInfo,
     private val contacts: List<Pair<String, String>>,
-    private val yesNoData: StandardRecognizerData<Sentences.UtilYesNo>,
+    private val onChosen: (name: String, number: String) -> SkillOutput,
 ) :
     // use a low specificity to prefer the index-based contact chooser
-    Skill<Pair<String, String>?>(TelephoneInfo, Specificity.LOW) {
+    Skill<Pair<String, String>?>(correspondingSkillInfo, Specificity.LOW) {
 
     override fun score(
         ctx: SkillContext,
@@ -43,9 +43,9 @@ class ContactChooserName internal constructor(
 
     override suspend fun generateOutput(ctx: SkillContext, inputData: Pair<String, String>?): SkillOutput {
         return inputData?.let {
-            ConfirmCallOutput(it.first, it.second, yesNoData)
+            onChosen(it.first, it.second)
         }
-            // impossible situation
-            ?: ConfirmedCallOutput(null)
+            // impossible situation, since AlwaysWorstScore was used above
+            ?: throw RuntimeException("AlwaysWorstScore still triggered generateOutput")
     }
 }

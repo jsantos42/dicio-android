@@ -12,16 +12,20 @@ import androidx.compose.ui.unit.dp
 import org.dicio.skill.skill.Skill
 import org.dicio.skill.context.SkillContext
 import org.dicio.skill.skill.InteractionPlan
+import org.dicio.skill.skill.SkillInfo
 import org.dicio.skill.skill.SkillOutput
-import org.dicio.skill.standard.StandardRecognizerData
 import org.stypox.dicio.R
 import org.stypox.dicio.io.graphical.Headline
-import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.util.getString
 
-class TelephoneOutput(
+/**
+ * Lists the [contacts] (name and numbers) and lets the user choose one of them by name (or by
+ * index, if a number parser is available); the chosen name and number are passed to [onChosen].
+ */
+class ContactChooserOutput(
+    private val correspondingSkillInfo: SkillInfo,
     private val contacts: List<Pair<String, List<String>>>,
-    private val yesNoData: StandardRecognizerData<Sentences.UtilYesNo>,
+    private val onChosen: (name: String, number: String) -> SkillOutput,
 ) : SkillOutput {
     override fun getSpeechOutput(ctx: SkillContext): String = if (contacts.isEmpty()) {
         ctx.getString(R.string.skill_telephone_unknown_contact)
@@ -32,22 +36,24 @@ class TelephoneOutput(
     override fun getInteractionPlan(ctx: SkillContext): InteractionPlan {
         val nextSkills = mutableListOf<Skill<*>>(
             ContactChooserName(
+                correspondingSkillInfo,
                 // when saying the name, there is no way to distinguish between
                 // different numbers, so just use the first one
                 contacts.map { Pair(it.first, it.second[0]) },
-                yesNoData,
+                onChosen,
             )
         )
 
         if (ctx.parserFormatter != null) {
             nextSkills.add(
                 ContactChooserIndex(
+                    correspondingSkillInfo,
                     contacts.flatMap { contact ->
                         contact.second.map { number ->
                             Pair(contact.first, number)
                         }
                     },
-                    yesNoData,
+                    onChosen,
                 )
             )
         }
