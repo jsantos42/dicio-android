@@ -1,0 +1,13 @@
+send:
+  # sentences with a text come first: on equal scores the first sentence wins, so the first
+  # separator ("saying", "that", ...) delimits the text, which can then contain anything
+  - send|write (a|an)? (text message?)|message|sms to .who. ((on|via|over|using|through|in) .app.)? saying|that|(with the? text)|(and (say|tell (him|her|them)?) that?) .what.
+  - text|message .who. ((on|via|over|using|through|in) .app.)? saying|that|(and (say|tell (him|her|them)?) that?) .what.
+  - send|write .who. (a|an)? (text message?)|message|sms ((on|via|over|using|through|in) .app.)? saying|that|(with the? text) .what.
+  - send|write (a|an)? .app. message? to .who. saying|that|(with the? text) .what.
+  - send|write .who. (a|an)? .app. message? saying|that|(with the? text) .what.
+  - send|write (a|an)? (text message?)|message|sms to .who. ((on|via|over|using|through|in) .app.)?
+  - text|message .who. ((on|via|over|using|through|in) .app.)?
+  - send|write .who. (a|an)? (text message?)|message|sms ((on|via|over|using|through|in) .app.)?
+  - send|write (a|an)? .app. message? to .who.
+  - send|write .who. (a|an)? .app. message?

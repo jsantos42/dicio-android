@@ -1,5 +1,6 @@
 package org.stypox.dicio.skills.telephone
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -21,16 +22,20 @@ import org.stypox.dicio.util.getString
 /**
  * Lists the [contacts] (name and numbers) and lets the user choose one of them by name (or by
  * index, if a number parser is available); the chosen name and number are passed to [onChosen].
+ *
+ * @param foundContactsPrompt the question asked when there are contacts to choose from, which
+ * receives the number of contacts as its only format argument
  */
 class ContactChooserOutput(
     private val correspondingSkillInfo: SkillInfo,
     private val contacts: List<Pair<String, List<String>>>,
+    @StringRes private val foundContactsPrompt: Int,
     private val onChosen: (name: String, number: String) -> SkillOutput,
 ) : SkillOutput {
     override fun getSpeechOutput(ctx: SkillContext): String = if (contacts.isEmpty()) {
         ctx.getString(R.string.skill_telephone_unknown_contact)
     } else {
-        ctx.getString(R.string.skill_telephone_found_contacts, contacts.size)
+        ctx.getString(foundContactsPrompt, contacts.size)
     }
 
     override fun getInteractionPlan(ctx: SkillContext): InteractionPlan {

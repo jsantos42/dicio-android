@@ -91,6 +91,18 @@ skills:
           - id: who
             type: string
 
+  - id: messaging
+    specificity: medium
+    sentences:
+      - id: send
+        captures:
+          - id: who
+            type: string
+          - id: what
+            type: string
+          - id: app
+            type: string
+
   - id: timer
     specificity: high
     sentences:

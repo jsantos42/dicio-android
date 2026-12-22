@@ -8,6 +8,7 @@ import org.dicio.skill.skill.SkillInfo
 import org.dicio.skill.skill.SkillOutput
 import org.dicio.skill.standard.StandardRecognizerData
 import org.dicio.skill.standard.StandardRecognizerSkill
+import org.stypox.dicio.R
 import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.sentences.Sentences.Telephone
 
@@ -32,7 +33,11 @@ class TelephoneSkill(
             is ContactSelection.Chosen ->
                 ConfirmCallOutput(selection.name, selection.number, yesNoData)
             is ContactSelection.Choices ->
-                ContactChooserOutput(correspondingSkillInfo, selection.contacts) { name, number ->
+                ContactChooserOutput(
+                    correspondingSkillInfo,
+                    selection.contacts,
+                    R.string.skill_telephone_found_contacts,
+                ) { name, number ->
                     ConfirmCallOutput(name, number, yesNoData)
                 }
         }

@@ -3,15 +3,9 @@ package org.stypox.dicio.sentences
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.floats.shouldBeGreaterThan
-import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import org.dicio.skill.skill.Specificity
-import org.dicio.skill.standard.StandardRecognizerData
-import org.dicio.skill.standard.StandardScore
-import org.dicio.skill.standard.util.MatchHelper
 import org.stypox.dicio.sentences.Sentences.Calculator
 import org.stypox.dicio.sentences.Sentences.CalculatorOperators
 import org.stypox.dicio.sentences.Sentences.CurrentTime
@@ -20,6 +14,7 @@ import org.stypox.dicio.sentences.Sentences.Joke
 import org.stypox.dicio.sentences.Sentences.Listening
 import org.stypox.dicio.sentences.Sentences.Lyrics
 import org.stypox.dicio.sentences.Sentences.Media
+import org.stypox.dicio.sentences.Sentences.Messaging
 import org.stypox.dicio.sentences.Sentences.Navigation
 import org.stypox.dicio.sentences.Sentences.Notify
 import org.stypox.dicio.sentences.Sentences.Open
@@ -31,41 +26,6 @@ import org.stypox.dicio.sentences.Sentences.UtilYesNo
 import org.stypox.dicio.sentences.Sentences.Weather
 
 private const val PORTUGUESE = "pt"
-
-// mirror the thresholds SkillRanker uses to accept a skill without falling back
-private const val HIGH_SPECIFICITY_THRESHOLD = 0.85f
-private const val OTHER_SPECIFICITY_THRESHOLD = 0.90f
-
-private fun <T> StandardRecognizerData<T>?.bestMatch(input: String): Pair<StandardScore, T> {
-    val data = this.shouldNotBeNull()
-    // no ParserFormatter: dicio-numbers has no Portuguese support yet
-    return data.score(MatchHelper(null, input), input)
-}
-
-private fun <T> StandardRecognizerData<T>?.shouldMatch(input: String): T {
-    val (score, result) = bestMatch(input)
-    val threshold = if (this!!.specificity == Specificity.HIGH)
-        HIGH_SPECIFICITY_THRESHOLD
-    else
-        OTHER_SPECIFICITY_THRESHOLD
-    withClue("score of \"$input\" for result $result") {
-        score.scoreIn01Range() shouldBeGreaterThan threshold
-    }
-    return result
-}
-
-private inline fun <reified R : Any> StandardRecognizerData<*>?.shouldMatchAs(input: String): R =
-    shouldMatch(input).shouldBeInstanceOf<R>()
-
-// the matcher keeps the whitespace around captures, the skills trim it
-private fun String?.trimmedCapture() = this?.trim()
-
-private fun <T> StandardRecognizerData<T>?.shouldNotMatch(input: String) {
-    val (score, result) = bestMatch(input)
-    withClue("score of \"$input\" for unrelated result $result") {
-        score.scoreIn01Range() shouldBeLessThan HIGH_SPECIFICITY_THRESHOLD
-    }
-}
 
 class PortugueseSentencesTest : StringSpec({
     "portuguese is a supported sentences language" {
@@ -79,7 +39,7 @@ class PortugueseSentencesTest : StringSpec({
             Open[PORTUGUESE], Listening[PORTUGUESE], Notify[PORTUGUESE],
             Flashlight[PORTUGUESE], Search[PORTUGUESE], Telephone[PORTUGUESE],
             Timer[PORTUGUESE], UtilYesNo[PORTUGUESE], Weather[PORTUGUESE],
-            Translation[PORTUGUESE],
+            Translation[PORTUGUESE], Messaging[PORTUGUESE],
         ).forEachIndexed { index, data ->
             withClue("sentences at index $index") { data.shouldNotBeNull() }
         }
