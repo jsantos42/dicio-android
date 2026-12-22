@@ -22,7 +22,7 @@ import org.stypox.dicio.sentences.Sentences.UtilYesNo
 class SendConfirmationSkill(
     private val yesNoData: StandardRecognizerData<UtilYesNo>,
     private val isExpired: () -> Boolean,
-    private val onAnswer: (ConfirmationAnswer) -> SkillOutput,
+    private val onAnswer: suspend (ConfirmationAnswer) -> SkillOutput,
 ) : Skill<ConfirmationAnswer>(MessagingInfo, Specificity.HIGH) {
 
     override fun score(ctx: SkillContext, input: String): Pair<Score, ConfirmationAnswer> {

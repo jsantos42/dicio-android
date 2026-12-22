@@ -163,10 +163,11 @@ sealed interface MessagingOutput : SkillOutput {
             )
             SendResult.APP_NOT_INSTALLED ->
                 ctx.getString(R.string.skill_messaging_app_not_installed, message.channel.displayName)
+            // the accessibility service may still not send, e.g. if another chat shows up
             SendResult.AUTO_SENDING -> ctx.getString(
                 R.string.skill_messaging_auto_sending,
+                message.channel.displayName,
                 message.contactName,
-                ctx.viaChannel(message.channel),
             )
             SendResult.AUTO_SEND_SERVICE_DISABLED -> ctx.getString(
                 R.string.skill_messaging_auto_send_service_disabled,

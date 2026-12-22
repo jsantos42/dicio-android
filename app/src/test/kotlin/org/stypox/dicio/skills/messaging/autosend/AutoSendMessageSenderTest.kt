@@ -58,12 +58,14 @@ class AutoSendMessageSenderTest : StringSpec({
         PendingAutoSends.current().shouldBeNull()
     }
 
-    "whatsapp is armed with the confirmed message before the chat is opened" {
+    "whatsapp is armed with the confirmed message before its chat is opened for automatic send" {
         val phone = FakePhone()
 
         val result = autoSender().send(phone, chatMessage())
 
         result shouldBe SendResult.AUTO_SENDING
+        phone.autoSendChatsOpened shouldContainExactly listOf(chatMessage())
+        phone.tapToSendOpened.shouldBeEmpty()
         phone.pendingWhenOpening shouldBe PendingAutoSend(
             ChatApp.WHATSAPP,
             CONTACT_NAME,
@@ -99,7 +101,8 @@ class AutoSendMessageSenderTest : StringSpec({
 
     "a failure while opening the app disarms" {
         val phone = object : AutoSendPhone by FakePhone() {
-            override fun openForTapToSend(message: OutgoingMessage) = throw SecurityException("not allowed")
+            override fun openChatForAutoSend(message: OutgoingMessage) =
+                throw SecurityException("not allowed")
         }
 
         shouldThrow<SecurityException> { autoSender().send(phone, chatMessage()) }
@@ -107,28 +110,29 @@ class AutoSendMessageSenderTest : StringSpec({
         PendingAutoSends.current().shouldBeNull()
     }
 
-    "signal opens the empty chat of the international number and arms" {
+    "signal arms with exactly the number shown in the confirmation" {
         val phone = FakePhone()
-        val signalMessage = chatMessage(channel = MessagingChannel.SIGNAL, number = "912 345 678")
+        val signalMessage = chatMessage(channel = MessagingChannel.SIGNAL)
 
         val result = autoSender().send(phone, signalMessage)
 
         result shouldBe SendResult.AUTO_SENDING
-        phone.signalChatsOpened shouldContainExactly listOf(INTERNATIONAL_NUMBER)
+        phone.autoSendChatsOpened shouldContainExactly listOf(signalMessage)
         phone.tapToSendOpened.shouldBeEmpty()
-        PendingAutoSends.current()?.internationalNumber shouldBe INTERNATIONAL_NUMBER
+        PendingAutoSends.current()?.internationalNumber shouldBe signalMessage.number
     }
 
-    "signal without an international number falls back to sharing and does not arm" {
-        val phone = FakePhone(internationalNumber = null)
-        val signalMessage = chatMessage(channel = MessagingChannel.SIGNAL, number = "912 345 678")
+    "a message not prepared for automatic sending falls back to tap to send and does not arm" {
+        listOf(MessagingChannel.SIGNAL, MessagingChannel.WHATSAPP).forEach { channel ->
+            val phone = FakePhone()
+            val message = chatMessage(channel = channel, canAutoSend = false)
 
-        autoSender().send(phone, signalMessage)
+            autoSender().send(phone, message)
 
-        phone.tapToSendOpened shouldContainExactly listOf(signalMessage)
-        phone.signalChatsOpened.shouldBeEmpty()
-        phone.pendingWhenOpening.shouldBeNull()
-        PendingAutoSends.current().shouldBeNull()
+            phone.tapToSendOpened shouldContainExactly listOf(message)
+            phone.autoSendChatsOpened.shouldBeEmpty()
+            PendingAutoSends.current().shouldBeNull()
+        }
     }
 
     "a chat number not in international format falls back to tap to send" {

@@ -12,23 +12,22 @@ const val MESSAGE_TEXT = "Chego às 8"
 fun chatMessage(
     channel: MessagingChannel = MessagingChannel.WHATSAPP,
     number: String = INTERNATIONAL_NUMBER,
-) = OutgoingMessage(CONTACT_NAME, number, channel, MESSAGE_TEXT)
+    contactName: String = CONTACT_NAME,
+    canAutoSend: Boolean = true,
+) = OutgoingMessage(contactName, number, channel, MESSAGE_TEXT, canAutoSend)
 
 class FakePhone(
     var isDeviceLocked: Boolean = false,
     var isServiceEnabled: Boolean = true,
-    var internationalNumber: String? = INTERNATIONAL_NUMBER,
     var openResult: SendResult = SendResult.CHAT_OPENED,
 ) : AutoSendPhone {
     val tapToSendOpened = mutableListOf<OutgoingMessage>()
-    val signalChatsOpened = mutableListOf<String>()
+    val autoSendChatsOpened = mutableListOf<OutgoingMessage>()
     var pendingWhenOpening: PendingAutoSend? = null
 
     override fun isLocked(): Boolean = isDeviceLocked
 
     override fun isAccessibilityServiceEnabled(): Boolean = isServiceEnabled
-
-    override fun internationalNumberOf(number: String): String? = internationalNumber
 
     override fun openForTapToSend(message: OutgoingMessage): SendResult {
         tapToSendOpened.add(message)
@@ -36,8 +35,8 @@ class FakePhone(
         return openResult
     }
 
-    override fun openEmptySignalChat(internationalNumber: String): SendResult {
-        signalChatsOpened.add(internationalNumber)
+    override fun openChatForAutoSend(message: OutgoingMessage): SendResult {
+        autoSendChatsOpened.add(message)
         pendingWhenOpening = PendingAutoSends.current()
         return openResult
     }
@@ -46,8 +45,12 @@ class FakePhone(
 fun autoSender(isAutoSendOn: Boolean = true, nowMillis: Long = ARMED_AT_MILLIS) =
     AutoSendMessageSender(isAutoSendOn, { error("no Android context in unit tests") }, { nowMillis })
 
-fun armFor(channel: MessagingChannel, phone: FakePhone = FakePhone()): PendingAutoSend {
-    autoSender().send(phone, chatMessage(channel))
+fun armFor(
+    channel: MessagingChannel,
+    contactName: String = CONTACT_NAME,
+    phone: FakePhone = FakePhone(),
+): PendingAutoSend {
+    autoSender().send(phone, chatMessage(channel, contactName = contactName))
     return PendingAutoSends.current()!!
 }
 
@@ -64,6 +67,7 @@ class FakeNode(
     override val bottom: Int = 1100,
     override val children: List<ScreenNode> = emptyList(),
     override val packageName: String? = null,
+    private val isActionAccepted: Boolean = true,
 ) : ScreenNode {
     var clicks = 0
         private set
@@ -71,12 +75,12 @@ class FakeNode(
 
     override fun click(): Boolean {
         clicks += 1
-        return true
+        return isActionAccepted
     }
 
     override fun setText(text: String): Boolean {
         typedTexts.add(text)
-        return true
+        return isActionAccepted
     }
 }
 
@@ -98,10 +102,15 @@ fun inputNode(text: String?, viewId: String? = null, isFocused: Boolean = true) 
     isFocused = isFocused,
 )
 
-fun sendButtonNode(viewId: String? = null, description: String? = "Send") = FakeNode(
+fun sendButtonNode(
+    viewId: String? = null,
+    description: String? = "Send",
+    isClickAccepted: Boolean = true,
+) = FakeNode(
     viewId = viewId,
     contentDescription = description,
     isClickable = true,
+    isActionAccepted = isClickAccepted,
 )
 
 fun titleNode(text: String, viewId: String? = null, top: Int = 60, bottom: Int = 120) =

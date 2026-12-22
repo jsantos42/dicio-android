@@ -1,5 +1,6 @@
 package org.stypox.dicio.skills.messaging
 
+import android.content.Context
 import android.os.SystemClock
 import android.telephony.PhoneNumberUtils
 import kotlinx.coroutines.flow.first
@@ -54,10 +55,9 @@ class MessagingSkill(
             return MessagingOutput.SmsPermissionMissing
         }
 
-        val messageSender = messageSenderFor(settings)
         val dispatcher = MessageDispatcher(
             yesNoData = yesNoData,
-            sendMessage = { message -> messageSender.send(android, message) },
+            sendMessage = { message -> sendWithCurrentSettings(android, message) },
             isDeviceLocked = { isDeviceLocked(android) },
             allowSmsWhenLocked = settings.allowSmsWhenLocked,
             clock = SystemClock::elapsedRealtime,
@@ -66,14 +66,19 @@ class MessagingSkill(
             channel = channel,
             text = request.what?.trim().orEmpty(),
             numberFormatter = InternationalNumberFormatter(
-                countryIsoCandidates(android),
+                deviceCountryIso(android),
                 PhoneNumberUtils::formatNumberToE164,
             ),
+            isAutoSendOn = settings.autoSend,
             confirm = dispatcher::confirm,
         )
 
         return chooseContact(ctx, request.who?.trim().orEmpty(), composer)
     }
+
+    // the settings are read again, since the user may have changed them while confirming
+    private suspend fun sendWithCurrentSettings(android: Context, message: OutgoingMessage) =
+        messageSenderFor(android.messagingDataStore.data.first()).send(android, message)
 
     private fun chooseContact(
         ctx: SkillContext,
@@ -86,15 +91,19 @@ class MessagingSkill(
         val selection = selectContact(contacts, ctx.parserFormatter != null) { contact ->
             contact.getNumbersPreferringMessaging(contentResolver)
         }
+        // contacts with the same name match the user's request equally, so all of them are here
+        val contactNames = contacts.map { it.name }
+        val compose = { name: String, number: String ->
+            composer.compose(name, number, hasNamesake(name, contactNames))
+        }
 
         return when (selection) {
-            is ContactSelection.Chosen ->
-                composer.compose(selection.name, selection.number)
+            is ContactSelection.Chosen -> compose(selection.name, selection.number)
             is ContactSelection.Choices -> ContactChooserOutput(
                 correspondingSkillInfo,
                 selection.contacts,
                 R.string.skill_messaging_found_contacts,
-                composer::compose,
+                compose,
             )
         }
     }

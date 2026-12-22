@@ -65,7 +65,7 @@ fun isConfirmationExpired(elapsedMillis: Long): Boolean =
  */
 class MessageDispatcher(
     val yesNoData: StandardRecognizerData<UtilYesNo>,
-    private val sendMessage: (OutgoingMessage) -> SendResult,
+    private val sendMessage: suspend (OutgoingMessage) -> SendResult,
     private val isDeviceLocked: () -> Boolean,
     private val allowSmsWhenLocked: Boolean,
     private val clock: () -> Long,
@@ -76,7 +76,7 @@ class MessageDispatcher(
     fun isExpired(pending: PendingMessage): Boolean =
         isConfirmationExpired(clock() - pending.askedAtMillis)
 
-    fun onAnswer(pending: PendingMessage, answer: ConfirmationAnswer): SkillOutput =
+    suspend fun onAnswer(pending: PendingMessage, answer: ConfirmationAnswer): SkillOutput =
         when (answer) {
             ConfirmationAnswer.SEND -> send(pending)
             ConfirmationAnswer.CANCEL -> MessagingOutput.Cancelled
@@ -90,7 +90,7 @@ class MessageDispatcher(
             MessagingOutput.Cancelled
         }
 
-    private fun send(pending: PendingMessage): SkillOutput {
+    private suspend fun send(pending: PendingMessage): SkillOutput {
         val message = pending.message
         val decision = decideSend(
             channel = message.channel,

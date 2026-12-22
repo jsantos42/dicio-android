@@ -296,7 +296,8 @@
     <string name="pref_messaging_allow_sms_when_locked_summary_on">Quem puder falar com o telemóvel bloqueado pode enviar SMS aos teus contactos</string>
     <string name="pref_messaging_allow_sms_when_locked_summary_off">Desbloqueia o telemóvel para enviar qualquer mensagem</string>
     <string name="pref_messaging_sms_permission">Enviar SMS requer esta permissão: %1$s</string>
-    <string name="skill_messaging_auto_sending">A enviar a mensagem a %1$s %2$s</string>
+    <string name="skill_messaging_auto_sending">A abrir o %1$s; envio se a conversa com %2$s coincidir</string>
+    <string name="skill_messaging_auto_send_not_sent">Não enviei automaticamente. Toca em enviar.</string>
     <string name="skill_messaging_auto_send_service_disabled">O envio automático está ligado mas o seu serviço de acessibilidade está desativado, por isso o %1$s está aberto para tocares em enviar</string>
     <string name="pref_messaging_auto_send">Enviar automaticamente</string>
     <string name="pref_messaging_auto_send_summary_on">Depois de confirmares uma mensagem por voz, um serviço de acessibilidade toca em enviar no WhatsApp, no Telegram e no Signal</string>

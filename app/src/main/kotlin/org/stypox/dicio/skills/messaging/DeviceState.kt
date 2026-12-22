@@ -9,14 +9,20 @@ fun isDeviceLocked(context: Context): Boolean =
         ?.isKeyguardLocked == true
 
 /**
- * The countries to try, in order, to add a country code to numbers that lack one: the SIM's and
- * then the network's. The locale's country is not used, since a guessed country code can address
- * a different person.
+ * The country to add a country code to numbers that lack one, see [deviceCountryIso].
  */
-fun countryIsoCandidates(context: Context): List<String> {
+fun deviceCountryIso(context: Context): String? {
     val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager?
-    return listOfNotNull(
-        telephonyManager?.simCountryIso,
-        telephonyManager?.networkCountryIso,
-    )
+    return deviceCountryIso(telephonyManager?.simCountryIso, telephonyManager?.networkCountryIso)
 }
+
+/**
+ * The SIM's country, or the network's only if the SIM's is unknown: a number that the SIM's
+ * country cannot complete is not tried with another, since a guessed country code can address a
+ * different person. The locale's country is not used for the same reason.
+ *
+ * @return the ISO 3166-1 alpha-2 country, or null if both are unknown
+ */
+fun deviceCountryIso(simCountryIso: String?, networkCountryIso: String?): String? =
+    simCountryIso?.takeIf { it.isNotBlank() }
+        ?: networkCountryIso?.takeIf { it.isNotBlank() }

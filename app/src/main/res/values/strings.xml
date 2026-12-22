@@ -292,7 +292,8 @@
     <string name="pref_messaging_allow_sms_when_locked_summary_on">Anyone who can talk to the locked phone can send SMS to your contacts</string>
     <string name="pref_messaging_allow_sms_when_locked_summary_off">Unlock the phone to send any message</string>
     <string name="pref_messaging_sms_permission">Sending SMS requires this permission: %1$s</string>
-    <string name="skill_messaging_auto_sending">Sending the message to %1$s %2$s</string>
+    <string name="skill_messaging_auto_sending">Opening %1$s; I will tap send if the chat with %2$s matches</string>
+    <string name="skill_messaging_auto_send_not_sent">Not sent automatically. Tap send yourself.</string>
     <string name="skill_messaging_auto_send_service_disabled">Automatic sending is on but its accessibility service is disabled, so %1$s is open for you to tap send</string>
     <string name="pref_messaging_auto_send">Send automatically</string>
     <string name="pref_messaging_auto_send_summary_on">After you confirm a message by voice, an accessibility service taps send in WhatsApp, Telegram and Signal</string>

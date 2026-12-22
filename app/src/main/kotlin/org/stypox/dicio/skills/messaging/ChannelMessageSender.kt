@@ -21,33 +21,46 @@ object ChannelMessageSender : MessageSender {
     override fun send(context: Context, message: OutgoingMessage): SendResult =
         when (message.channel) {
             MessagingChannel.SMS -> sendSms(context, message)
-            MessagingChannel.WHATSAPP -> startChatApp(
-                context,
-                viewIntent(whatsAppChatLink(message.number, message.text), WHATSAPP_PACKAGE),
-                SendResult.CHAT_OPENED,
-            )
+            MessagingChannel.WHATSAPP,
             MessagingChannel.TELEGRAM -> startChatApp(
                 context,
-                viewIntent(telegramChatLink(message.number, message.text), TELEGRAM_PACKAGE),
+                prefilledChatIntent(message),
                 SendResult.CHAT_OPENED,
+                ChatLaunch.TAP_TO_SEND,
             )
             MessagingChannel.SIGNAL -> startChatApp(
                 context,
                 shareTextIntent(message.text, SIGNAL_PACKAGE),
                 SendResult.CHAT_PICKER_OPENED,
+                ChatLaunch.TAP_TO_SEND,
             )
         }
 
     /**
-     * Opens the Signal chat of [internationalNumber] with an empty input field, since Signal
-     * accepts no text in the link.
+     * Opens the chat of [message]'s E.164 number in a cleared task, for the accessibility service
+     * to tap send: WhatsApp and Telegram with the text typed in, Signal with an empty input field,
+     * since Signal accepts no text in the link.
+     *
+     * @throws IllegalArgumentException for SMS, which has no chat app
      */
-    fun openEmptySignalChat(context: Context, internationalNumber: String): SendResult =
-        startChatApp(
-            context,
-            viewIntent(signalChatLink(internationalNumber), SIGNAL_PACKAGE),
-            SendResult.CHAT_OPENED,
-        )
+    fun openChatForAutoSend(context: Context, message: OutgoingMessage): SendResult {
+        val intent = if (message.channel == MessagingChannel.SIGNAL) {
+            viewIntent(signalChatLink(message.number), SIGNAL_PACKAGE)
+        } else {
+            prefilledChatIntent(message)
+        }
+        return startChatApp(context, intent, SendResult.CHAT_OPENED, ChatLaunch.AUTO_SEND)
+    }
+
+    private fun prefilledChatIntent(message: OutgoingMessage): Intent = when (message.channel) {
+        MessagingChannel.WHATSAPP ->
+            viewIntent(whatsAppChatLink(message.number, message.text), WHATSAPP_PACKAGE)
+        MessagingChannel.TELEGRAM ->
+            viewIntent(telegramChatLink(message.number, message.text), TELEGRAM_PACKAGE)
+        MessagingChannel.SMS,
+        MessagingChannel.SIGNAL ->
+            throw IllegalArgumentException("${message.channel} cannot open a chat with a text")
+    }
 
     private fun sendSms(context: Context, message: OutgoingMessage): SendResult {
         val smsManager = smsManagerOf(context) ?: return SendResult.SMS_UNAVAILABLE
@@ -83,9 +96,14 @@ object ChannelMessageSender : MessageSender {
             .putExtra(Intent.EXTRA_TEXT, text)
             .setPackage(packageName)
 
-    private fun startChatApp(context: Context, intent: Intent, result: SendResult): SendResult =
+    private fun startChatApp(
+        context: Context,
+        intent: Intent,
+        result: SendResult,
+        launch: ChatLaunch,
+    ): SendResult =
         try {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(intent.addFlags(activityFlagsFor(launch)))
             result
         } catch (e: ActivityNotFoundException) {
             SendResult.APP_NOT_INSTALLED

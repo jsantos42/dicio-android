@@ -48,7 +48,9 @@ private val WHATSAPP_SCREEN = AppScreenSpec(
     titleIds = listOf("com.whatsapp:id/conversation_contact_name"),
 )
 
-// Telegram draws its views itself and sets no view ids, so only the fallbacks apply
+// Telegram draws its views itself and sets no view ids, so only the fallbacks apply. One of the
+// texts in the top bar must be exactly the contact name: if Telegram puts the status after the
+// name in the same description (e.g. "João\nonline"), nothing matches and nothing is sent.
 private val TELEGRAM_SCREEN = AppScreenSpec(
     titlesInTopBar = true,
 )

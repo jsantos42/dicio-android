@@ -21,15 +21,19 @@ private data class ConfirmationRequested(val message: OutgoingMessage) : SkillOu
 }
 
 private val workingFormatter =
-    InternationalNumberFormatter(listOf("pt")) { _, _ -> INTERNATIONAL_NUMBER }
+    InternationalNumberFormatter("pt") { _, _ -> INTERNATIONAL_NUMBER }
 private val failingFormatter =
-    InternationalNumberFormatter(listOf("pt")) { _, _ -> null }
+    InternationalNumberFormatter("pt") { _, _ -> null }
 
 private fun composer(
     channel: MessagingChannel,
     text: String,
     numberFormatter: InternationalNumberFormatter = workingFormatter,
-) = MessageComposer(channel, text, numberFormatter, ::ConfirmationRequested)
+    isAutoSendOn: Boolean = false,
+) = MessageComposer(channel, text, numberFormatter, isAutoSendOn, ::ConfirmationRequested)
+
+private fun MessageComposer.compose(contactName: String, number: String) =
+    compose(contactName, number, hasNamesake = false)
 
 class MessageComposerTest : StringSpec({
     "sms uses the number as stored in the contact" {
@@ -45,10 +49,13 @@ class MessageComposerTest : StringSpec({
             .shouldBeInstanceOf<ConfirmationRequested>()
     }
 
-    "chat apps use the international number" {
+    "chat apps use the international number and may be sent automatically" {
         composer(MessagingChannel.WHATSAPP, "olá").compose("João", STORED_NUMBER) shouldBe
                 ConfirmationRequested(
-                    OutgoingMessage("João", INTERNATIONAL_NUMBER, MessagingChannel.WHATSAPP, "olá")
+                    OutgoingMessage(
+                        "João", INTERNATIONAL_NUMBER, MessagingChannel.WHATSAPP, "olá",
+                        canAutoSend = true,
+                    )
                 )
     }
 
@@ -62,6 +69,45 @@ class MessageComposerTest : StringSpec({
         composer(MessagingChannel.SIGNAL, "olá", failingFormatter)
             .compose("João", STORED_NUMBER)
             .shouldBeInstanceOf<ConfirmationRequested>()
+    }
+
+    "signal with automatic sending confirms the international number it will open" {
+        composer(MessagingChannel.SIGNAL, "olá", isAutoSendOn = true)
+            .compose("João", STORED_NUMBER) shouldBe ConfirmationRequested(
+                OutgoingMessage(
+                    "João", INTERNATIONAL_NUMBER, MessagingChannel.SIGNAL, "olá",
+                    canAutoSend = true,
+                )
+            )
+    }
+
+    "signal without automatic sending is shared for the user to pick the chat" {
+        composer(MessagingChannel.SIGNAL, "olá").compose("João", STORED_NUMBER) shouldBe
+                ConfirmationRequested(
+                    OutgoingMessage("João", STORED_NUMBER, MessagingChannel.SIGNAL, "olá")
+                )
+    }
+
+    "signal is not sent automatically when the number has no country code" {
+        composer(MessagingChannel.SIGNAL, "olá", failingFormatter, isAutoSendOn = true)
+            .compose("João", STORED_NUMBER) shouldBe ConfirmationRequested(
+                OutgoingMessage("João", STORED_NUMBER, MessagingChannel.SIGNAL, "olá")
+            )
+    }
+
+    "signal is not sent automatically to a contact whose name another contact has" {
+        composer(MessagingChannel.SIGNAL, "olá", isAutoSendOn = true)
+            .compose("João", STORED_NUMBER, hasNamesake = true) shouldBe ConfirmationRequested(
+                OutgoingMessage("João", STORED_NUMBER, MessagingChannel.SIGNAL, "olá")
+            )
+    }
+
+    "a contact has a namesake when another contact has the same normalized name" {
+        hasNamesake("João Silva", listOf("João Silva", "joao  SILVA")) shouldBe true
+    }
+
+    "a contact alone with its name has no namesake" {
+        hasNamesake("João", listOf("João", "João Silva", "Joana")) shouldBe false
     }
 
     "a missing text is asked for before confirming" {

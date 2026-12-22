@@ -13,18 +13,32 @@ private val armedSend = AtomicReference<PendingAutoSend?>(null)
 
 /**
  * The message, if any, that the accessibility service may send. Only [AutoSendMessageSender] can
- * arm one; here it can only be read, moved on to [PendingAutoSendState.TEXT_TYPED] once, or
+ * arm one; here it can only be read, moved on through [PendingAutoSendState] once per state, or
  * removed.
  */
 object PendingAutoSends {
     fun current(): PendingAutoSend? = armedSend.get()
 
     /**
-     * @return whether [pending] was still armed and waiting for its text, so that it is typed at
-     * most once
+     * Records that the chat app showed a new window after [pending] was armed.
+     *
+     * @return [pending] as it is now armed, i.e. moved on to [PendingAutoSendState.CHAT_OPENED] if
+     * it was still armed and waiting for the chat, otherwise unchanged
+     */
+    fun markChatOpened(pending: PendingAutoSend): PendingAutoSend {
+        if (pending.state != PendingAutoSendState.WAITING_FOR_CHAT) {
+            return pending
+        }
+        val opened = pending.copy(state = PendingAutoSendState.CHAT_OPENED)
+        return if (armedSend.compareAndSet(pending, opened)) opened else pending
+    }
+
+    /**
+     * @return whether [pending] was still armed and its chat opened, so that the text is typed at
+     * most once and only into a chat shown after arming
      */
     fun markTextTyped(pending: PendingAutoSend): Boolean =
-        pending.state == PendingAutoSendState.WAITING_FOR_CHAT
+        pending.state == PendingAutoSendState.CHAT_OPENED
             && armedSend.compareAndSet(pending, pending.copy(state = PendingAutoSendState.TEXT_TYPED))
 
     /**
@@ -40,9 +54,10 @@ object PendingAutoSends {
 
 /**
  * Sends messages the user confirmed like [phone][AutoSendPhone.openForTapToSend] does, except
- * that, if [isAutoSendOn], messages for chat apps are armed for the accessibility service to tap
- * send just before the chat is opened. Nothing is armed for SMS, on a locked phone, while the
- * accessibility service is disabled or without the contact's international number.
+ * that, if [isAutoSendOn], messages for chat apps that [OutgoingMessage.canAutoSend] are armed for
+ * the accessibility service to tap send just before their chat is opened in a cleared task. Nothing
+ * is armed for SMS, on a locked phone or while the accessibility service is disabled. No number is
+ * computed here: the chat is opened with the number the user confirmed.
  *
  * @param phoneOf the phone as seen from a context, which tests replace
  * @param clock the current time in milliseconds, which must not jump (e.g.
@@ -62,6 +77,8 @@ class AutoSendMessageSender(
             app == null || !isAutoSendOn || phone.isLocked() -> phone.openForTapToSend(message)
             !phone.isAccessibilityServiceEnabled() ->
                 serviceDisabledResult(phone.openForTapToSend(message))
+            !message.canAutoSend || !isInternationalNumber(message.number) ->
+                phone.openForTapToSend(message)
             else -> sendThroughApp(phone, app, message)
         }
     }
@@ -78,12 +95,11 @@ class AutoSendMessageSender(
         app: ChatApp,
         message: OutgoingMessage,
     ): SendResult {
-        val number = internationalNumberOf(phone, message)
-            ?: return phone.openForTapToSend(message)
-        val pending = PendingAutoSend(app, message.contactName, number, message.text, clock())
+        val pending =
+            PendingAutoSend(app, message.contactName, message.number, message.text, clock())
         armedSend.set(pending)
         val result = try {
-            openChat(phone, app, message, number)
+            phone.openChatForAutoSend(message)
         } catch (e: RuntimeException) {
             PendingAutoSends.remove(pending)
             throw e
@@ -94,26 +110,5 @@ class AutoSendMessageSender(
             PendingAutoSends.remove(pending)
             result
         }
-    }
-
-    private fun internationalNumberOf(phone: AutoSendPhone, message: OutgoingMessage): String? {
-        val number = if (message.channel.needsInternationalNumber) {
-            message.number
-        } else {
-            phone.internationalNumberOf(message.number)
-        }
-        return number?.takeIf(::isInternationalNumber)
-    }
-
-    // Signal's share screen is not bound to a recipient, so its chat is opened by number instead
-    private fun openChat(
-        phone: AutoSendPhone,
-        app: ChatApp,
-        message: OutgoingMessage,
-        internationalNumber: String,
-    ): SendResult = if (app.typesTextItself) {
-        phone.openEmptySignalChat(internationalNumber)
-    } else {
-        phone.openForTapToSend(message)
     }
 }

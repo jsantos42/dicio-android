@@ -10,22 +10,35 @@ import org.stypox.dicio.skills.messaging.MessagingChannel
 private fun handle(
     app: ChatApp,
     root: ScreenNode?,
-    eventPackage: String? = app.packageName,
+    opensWindow: Boolean = true,
     nowMillis: Long = ARMED_AT_MILLIS + 1,
     isDeviceLocked: Boolean = false,
-): AutoSendAction? = handleChatAppEvent(eventPackage, nowMillis, { root }, { isDeviceLocked })
+): AutoSendAction? = handleChatAppEvent(
+    ChatAppEvent(app.packageName, opensWindow),
+    nowMillis,
+    { root },
+    { isDeviceLocked },
+)
 
 /**
- * The chat with [CONTACT_NAME] laid out as [app]'s screen spec expects.
+ * The chat with [title] laid out as [app]'s screen spec expects.
  */
-private class ChatWindow(app: ChatApp, inputText: String?) {
+private class ChatWindow(
+    app: ChatApp,
+    inputText: String?,
+    private val title: String = CONTACT_NAME,
+    isClickAccepted: Boolean = true,
+) {
     private val spec = app.screenSpec
     val input = inputNode(inputText, viewId = spec.inputIds.firstOrNull())
-    val send = sendButtonNode(viewId = spec.sendButtonIds.firstOrNull())
+    val send = sendButtonNode(
+        viewId = spec.sendButtonIds.firstOrNull(),
+        isClickAccepted = isClickAccepted,
+    )
     val root = window(app, titleBar(), input, send)
 
     private fun titleBar(): ScreenNode {
-        val title = titleNode(CONTACT_NAME, viewId = spec.titleIds.firstOrNull())
+        val title = titleNode(title, viewId = spec.titleIds.firstOrNull())
         val toolbarId = spec.toolbarIds.firstOrNull() ?: return title
         return FakeNode(viewId = toolbarId, children = listOf(title))
     }
@@ -36,7 +49,7 @@ class ChatAppEventHandlerTest : StringSpec({
 
     "without a pending send the window is never read" {
         val action = handleChatAppEvent(
-            ChatApp.TELEGRAM.packageName,
+            ChatAppEvent(ChatApp.TELEGRAM.packageName, opensWindow = true),
             ARMED_AT_MILLIS,
             { error("window read") },
             { error("lock state read") },
@@ -49,7 +62,7 @@ class ChatAppEventHandlerTest : StringSpec({
         armFor(MessagingChannel.TELEGRAM)
 
         val action = handleChatAppEvent(
-            ChatApp.WHATSAPP.packageName,
+            ChatAppEvent(ChatApp.WHATSAPP.packageName, opensWindow = true),
             ARMED_AT_MILLIS,
             { error("window read") },
             { error("lock state read") },
@@ -63,7 +76,7 @@ class ChatAppEventHandlerTest : StringSpec({
         armFor(MessagingChannel.TELEGRAM)
 
         val action = handleChatAppEvent(
-            ChatApp.TELEGRAM.packageName,
+            ChatAppEvent(ChatApp.TELEGRAM.packageName, opensWindow = true),
             ARMED_AT_MILLIS + AUTO_SEND_TIMEOUT_MILLIS + 1,
             { error("window read") },
             { error("lock state read") },
@@ -134,27 +147,6 @@ class ChatAppEventHandlerTest : StringSpec({
         PendingAutoSends.current()?.app shouldBe ChatApp.WHATSAPP
     }
 
-    "signal gets the text typed once and is sent only when the field shows it" {
-        armFor(MessagingChannel.SIGNAL)
-        val empty = ChatWindow(ChatApp.SIGNAL, "")
-        val typed = ChatWindow(ChatApp.SIGNAL, MESSAGE_TEXT)
-
-        val actions = listOf(
-            handle(ChatApp.SIGNAL, empty.root),
-            handle(ChatApp.SIGNAL, empty.root),
-            handle(ChatApp.SIGNAL, typed.root),
-        )
-
-        actions shouldContainExactly listOf(
-            AutoSendAction.SetText,
-            AutoSendAction.Wait,
-            AutoSendAction.ClickSend,
-        )
-        empty.input.typedTexts shouldContainExactly listOf(MESSAGE_TEXT)
-        empty.send.clicks shouldBe 0
-        typed.send.clicks shouldBe 1
-    }
-
     "a stale pending send replaced by a new one is never clicked" {
         val stale = armFor(MessagingChannel.WHATSAPP)
         armFor(MessagingChannel.WHATSAPP)
@@ -170,5 +162,134 @@ class ChatAppEventHandlerTest : StringSpec({
         handle(ChatApp.WHATSAPP, chat.root)
 
         chat.input.typedTexts.shouldBeEmpty()
+    }
+
+    "signal armed for joão never types into the chat with joão silva" {
+        armFor(MessagingChannel.SIGNAL, contactName = "João")
+        val other = ChatWindow(ChatApp.SIGNAL, "", title = "João Silva")
+
+        handle(ChatApp.SIGNAL, other.root) shouldBe AutoSendAction.Wait
+        handle(ChatApp.SIGNAL, other.root, opensWindow = false) shouldBe AutoSendAction.Wait
+
+        other.input.typedTexts.shouldBeEmpty()
+        other.send.clicks shouldBe 0
+    }
+
+    "signal never types into the matching chat before a new window is shown" {
+        armFor(MessagingChannel.SIGNAL)
+        val stale = ChatWindow(ChatApp.SIGNAL, "")
+
+        repeat(2) {
+            handle(ChatApp.SIGNAL, stale.root, opensWindow = false) shouldBe AutoSendAction.Wait
+        }
+
+        stale.input.typedTexts.shouldBeEmpty()
+        stale.send.clicks shouldBe 0
+    }
+
+    "signal types once and sends once in the chat shown after a new window" {
+        armFor(MessagingChannel.SIGNAL)
+        val empty = ChatWindow(ChatApp.SIGNAL, "")
+        val typed = ChatWindow(ChatApp.SIGNAL, MESSAGE_TEXT)
+
+        val actions = listOf(
+            handle(ChatApp.SIGNAL, empty.root, opensWindow = false),
+            handle(ChatApp.SIGNAL, empty.root, opensWindow = true),
+            handle(ChatApp.SIGNAL, empty.root, opensWindow = false),
+            handle(ChatApp.SIGNAL, typed.root, opensWindow = false),
+            handle(ChatApp.SIGNAL, typed.root, opensWindow = false),
+        )
+
+        actions shouldContainExactly listOf(
+            AutoSendAction.Wait,
+            AutoSendAction.SetText,
+            AutoSendAction.Wait,
+            AutoSendAction.ClickSend,
+            null,
+        )
+        empty.input.typedTexts shouldContainExactly listOf(MESSAGE_TEXT)
+        typed.input.typedTexts.shouldBeEmpty()
+        typed.send.clicks shouldBe 1
+    }
+
+    "the window of another app is not searched at all" {
+        armFor(MessagingChannel.WHATSAPP)
+        val otherApp = object : ScreenNode by FakeNode(packageName = "com.android.launcher") {
+            override val children: List<ScreenNode> get() = error("window searched")
+        }
+
+        handle(ChatApp.WHATSAPP, otherApp) shouldBe AutoSendAction.Wait
+
+        PendingAutoSends.current()?.app shouldBe ChatApp.WHATSAPP
+    }
+
+    "a send button refusing the click is reported as not sent" {
+        armFor(MessagingChannel.WHATSAPP)
+        val chat = ChatWindow(ChatApp.WHATSAPP, MESSAGE_TEXT, isClickAccepted = false)
+
+        handle(ChatApp.WHATSAPP, chat.root) shouldBe
+                AutoSendAction.Disarm(DisarmReason.CLICK_FAILED)
+
+        PendingAutoSends.current().shouldBeNull()
+    }
+
+    "a signal send disarmed after typing clears the text it typed" {
+        armFor(MessagingChannel.SIGNAL)
+        val chat = ChatWindow(ChatApp.SIGNAL, "")
+        handle(ChatApp.SIGNAL, chat.root)
+        val typed = ChatWindow(ChatApp.SIGNAL, MESSAGE_TEXT)
+
+        handle(ChatApp.SIGNAL, typed.root, opensWindow = false, isDeviceLocked = true)
+
+        typed.input.typedTexts shouldContainExactly listOf("")
+        typed.send.clicks shouldBe 0
+    }
+
+    "a signal send disarmed after typing keeps anything else in the input field" {
+        armFor(MessagingChannel.SIGNAL)
+        handle(ChatApp.SIGNAL, ChatWindow(ChatApp.SIGNAL, "").root)
+        val merged = ChatWindow(ChatApp.SIGNAL, "draft $MESSAGE_TEXT")
+
+        handle(ChatApp.SIGNAL, merged.root, opensWindow = false) shouldBe
+                AutoSendAction.Disarm(DisarmReason.TEXT_MISMATCH)
+
+        merged.input.typedTexts.shouldBeEmpty()
+    }
+
+    "a signal send expiring after typing clears the text it typed" {
+        armFor(MessagingChannel.SIGNAL)
+        handle(ChatApp.SIGNAL, ChatWindow(ChatApp.SIGNAL, "").root)
+        val typed = ChatWindow(ChatApp.SIGNAL, MESSAGE_TEXT)
+
+        handle(
+            ChatApp.SIGNAL,
+            typed.root,
+            opensWindow = false,
+            nowMillis = ARMED_AT_MILLIS + AUTO_SEND_TIMEOUT_MILLIS + 1,
+        ) shouldBe AutoSendAction.Disarm(DisarmReason.EXPIRED)
+
+        typed.input.typedTexts shouldContainExactly listOf("")
+    }
+
+    "a pending send that expired without events is disarmed by the expiry check" {
+        armFor(MessagingChannel.WHATSAPP)
+
+        expirePendingAutoSend(ARMED_AT_MILLIS + AUTO_SEND_TIMEOUT_MILLIS + 1) { null } shouldBe true
+
+        PendingAutoSends.current().shouldBeNull()
+    }
+
+    "the expiry check keeps a live pending send" {
+        armFor(MessagingChannel.WHATSAPP)
+
+        val lastLiveMillis = ARMED_AT_MILLIS + AUTO_SEND_TIMEOUT_MILLIS
+
+        expirePendingAutoSend(lastLiveMillis) { error("window read") } shouldBe false
+
+        PendingAutoSends.current()?.app shouldBe ChatApp.WHATSAPP
+    }
+
+    "the expiry check without a pending send reports nothing" {
+        expirePendingAutoSend(ARMED_AT_MILLIS) { error("window read") } shouldBe false
     }
 })

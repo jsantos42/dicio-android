@@ -33,6 +33,14 @@ class AutoSendDecisionTest : StringSpec({
                 disarm(DisarmReason.EXPIRED)
     }
 
+    "the expiry check runs right after the pending send stops being live" {
+        val now = ARMED_AT_MILLIS + 3_000L
+        val expiresAt = now + pending().millisUntilExpiryAfter(now)
+
+        pending().isLiveAt(expiresAt - 1) shouldBe true
+        pending().isLiveAt(expiresAt) shouldBe false
+    }
+
     "a clock earlier than the arming time is treated as expired" {
         decide(nowMillis = ARMED_AT_MILLIS - 1) shouldBe disarm(DisarmReason.EXPIRED)
     }
@@ -55,23 +63,39 @@ class AutoSendDecisionTest : StringSpec({
         decide(isDeviceLocked = true) shouldBe disarm(DisarmReason.DEVICE_LOCKED)
     }
 
-    "a chat with someone else is disarmed" {
+    "a chat with someone else waits, since the requested chat may still show up" {
         decide(screen = FakeChatScreen(titleTexts = listOf("Maria Costa"))) shouldBe
-                disarm(DisarmReason.WRONG_CHAT)
+                AutoSendAction.Wait
     }
 
     "a title containing the contact name inside another word does not match" {
         decide(
             pending = pending(contactName = "Ana"),
             screen = FakeChatScreen(titleTexts = listOf("Joana")),
-        ) shouldBe disarm(DisarmReason.WRONG_CHAT)
+        ) shouldBe AutoSendAction.Wait
+    }
+
+    "a title naming the contact among other words does not match" {
+        listOf("João Silva", "Jantar do João").forEach { title ->
+            decide(
+                pending = pending(contactName = "João"),
+                screen = FakeChatScreen(titleTexts = listOf(title)),
+            ) shouldBe AutoSendAction.Wait
+        }
+    }
+
+    "a title with the same words as the contact name matches despite punctuation" {
+        decide(
+            pending = pending(contactName = "João"),
+            screen = FakeChatScreen(titleTexts = listOf("João!")),
+        ) shouldBe AutoSendAction.ClickSend
     }
 
     "a contact name without letters or digits never matches a title" {
         decide(
             pending = pending(contactName = "❤️"),
             screen = FakeChatScreen(titleTexts = listOf("❤️")),
-        ) shouldBe disarm(DisarmReason.WRONG_CHAT)
+        ) shouldBe AutoSendAction.Wait
     }
 
     "the title matches the contact name ignoring case and accents" {
@@ -79,9 +103,9 @@ class AutoSendDecisionTest : StringSpec({
                 AutoSendAction.ClickSend
     }
 
-    "the title may contain the contact name among other words" {
+    "a title followed by a status does not match" {
         decide(screen = FakeChatScreen(titleTexts = listOf("João Silva\nonline"))) shouldBe
-                AutoSendAction.ClickSend
+                AutoSendAction.Wait
     }
 
     "any of the title texts may match" {
@@ -96,7 +120,13 @@ class AutoSendDecisionTest : StringSpec({
 
     "a different number in the title does not match" {
         decide(screen = FakeChatScreen(titleTexts = listOf("+351 912 345 679"))) shouldBe
-                disarm(DisarmReason.WRONG_CHAT)
+                AutoSendAction.Wait
+    }
+
+    "a draft in a chat with someone else waits instead of disarming" {
+        decide(
+            screen = FakeChatScreen(titleTexts = listOf("Maria Costa"), inputText = "draft"),
+        ) shouldBe AutoSendAction.Wait
     }
 
     "a screen without a chat title waits" {
@@ -144,22 +174,34 @@ class AutoSendDecisionTest : StringSpec({
         ) shouldBe disarm(DisarmReason.EXPIRED)
     }
 
-    "signal gets the text typed into its empty input field" {
+    "signal gets the text typed into the empty input field of a newly opened chat" {
         decide(
-            pending = pending(app = ChatApp.SIGNAL),
+            pending = pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.CHAT_OPENED),
             screen = FakeChatScreen(packageName = ChatApp.SIGNAL.packageName, inputText = ""),
         ) shouldBe AutoSendAction.SetText
     }
 
+    "signal never types into a chat shown before a new window opened" {
+        listOf("", "draft").forEach { inputText ->
+            decide(
+                pending = pending(app = ChatApp.SIGNAL),
+                screen = FakeChatScreen(
+                    packageName = ChatApp.SIGNAL.packageName,
+                    inputText = inputText,
+                ),
+            ) shouldBe AutoSendAction.Wait
+        }
+    }
+
     "signal does not type the text into a chat with someone else" {
         decide(
-            pending = pending(app = ChatApp.SIGNAL),
+            pending = pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.CHAT_OPENED),
             screen = FakeChatScreen(
                 packageName = ChatApp.SIGNAL.packageName,
                 titleTexts = listOf("Maria Costa"),
                 inputText = "",
             ),
-        ) shouldBe disarm(DisarmReason.WRONG_CHAT)
+        ) shouldBe AutoSendAction.Wait
     }
 
     "signal types the text only once" {
@@ -178,7 +220,7 @@ class AutoSendDecisionTest : StringSpec({
 
     "a draft already in signal's input field is never sent" {
         decide(
-            pending = pending(app = ChatApp.SIGNAL),
+            pending = pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.CHAT_OPENED),
             screen = FakeChatScreen(packageName = ChatApp.SIGNAL.packageName),
         ) shouldBe disarm(DisarmReason.EXISTING_DRAFT)
     }
@@ -195,5 +237,37 @@ class AutoSendDecisionTest : StringSpec({
 
     "a screen without a send button waits" {
         decide(screen = FakeChatScreen(hasSendButton = false)) shouldBe AutoSendAction.Wait
+    }
+
+    "the text typed into signal is cleared when it is still alone in the input field" {
+        holdsOnlyTypedText(
+            pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.TEXT_TYPED),
+            FakeChatScreen(packageName = ChatApp.SIGNAL.packageName, inputText = " $MESSAGE_TEXT "),
+        ) shouldBe true
+    }
+
+    "an input field holding anything else than the typed text is left alone" {
+        listOf("draft $MESSAGE_TEXT", "", null).forEach { inputText ->
+            holdsOnlyTypedText(
+                pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.TEXT_TYPED),
+                FakeChatScreen(packageName = ChatApp.SIGNAL.packageName, inputText = inputText),
+            ) shouldBe false
+        }
+    }
+
+    "an input field is left alone if nothing was typed into it" {
+        listOf(ChatApp.SIGNAL, ChatApp.WHATSAPP).forEach { app ->
+            holdsOnlyTypedText(
+                pending(app = app, state = PendingAutoSendState.CHAT_OPENED),
+                FakeChatScreen(packageName = app.packageName),
+            ) shouldBe false
+        }
+    }
+
+    "the input field of another app is left alone" {
+        holdsOnlyTypedText(
+            pending(app = ChatApp.SIGNAL, state = PendingAutoSendState.TEXT_TYPED),
+            FakeChatScreen(packageName = ChatApp.WHATSAPP.packageName),
+        ) shouldBe false
     }
 })
