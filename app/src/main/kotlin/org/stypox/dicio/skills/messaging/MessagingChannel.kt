@@ -19,8 +19,16 @@ enum class MessagingChannel(
     SIGNAL("Signal", opensAnotherApp = true, needsInternationalNumber = false),
 }
 
-fun isChannelAvailable(isDeviceLocked: Boolean, channel: MessagingChannel): Boolean =
-    !isDeviceLocked || !channel.opensAnotherApp
+/**
+ * Whether [channel] can be used now. A locked phone may be in someone else's hands, so it sends
+ * nothing unless the user allowed SMS on the lock screen; it can never open another app anyway.
+ */
+fun isChannelAvailable(
+    isDeviceLocked: Boolean,
+    channel: MessagingChannel,
+    allowSmsWhenLocked: Boolean,
+): Boolean =
+    !isDeviceLocked || (allowSmsWhenLocked && !channel.opensAnotherApp)
 
 fun MessagingDefaultChannel.toMessagingChannel(): MessagingChannel = when (this) {
     MessagingDefaultChannel.DEFAULT_CHANNEL_SMS,

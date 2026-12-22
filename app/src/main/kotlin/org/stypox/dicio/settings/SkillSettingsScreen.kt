@@ -1,6 +1,7 @@
 package org.stypox.dicio.settings
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -47,6 +48,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import dev.shreyaspatil.permissionflow.compose.rememberPermissionFlowRequestLauncher
+import org.dicio.skill.skill.Permission
 import org.dicio.skill.skill.SkillInfo
 import org.stypox.dicio.R
 import org.stypox.dicio.di.SkillContextImpl
@@ -273,14 +275,33 @@ fun SkillSettingsItemPermissionLine(
     @PreviewParameter(SkillInfoPreviews::class) skill: SkillInfo,
     modifier: Modifier = Modifier
 ) {
+    PermissionLine(
+        permissions = skill.neededPermissions,
+        description = R.string.pref_skill_missing_permissions,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Lists [permissions] and, if some are not granted, shows a button to request them. Skills can
+ * use this in their settings for permissions that only some of their features need.
+ *
+ * @param description a string resource that receives the comma-joined permission names
+ */
+@Composable
+fun PermissionLine(
+    permissions: List<Permission>,
+    @StringRes description: Int,
+    modifier: Modifier = Modifier
+) {
     val nonGrantedPermissions = if (LocalInspectionMode.current)
         listOf() // can't use PermissionFlow in previews
     else
-        getNonGrantedPermissions(skill.neededPermissions)
+        getNonGrantedPermissions(permissions)
 
     val needingPermissionsString = stringResource(
-        R.string.pref_skill_missing_permissions,
-        commaJoinPermissions(LocalContext.current, skill.neededPermissions)
+        description,
+        commaJoinPermissions(LocalContext.current, permissions)
     )
 
     if (nonGrantedPermissions.isEmpty()) {

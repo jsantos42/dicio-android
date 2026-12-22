@@ -6,21 +6,35 @@ import io.kotest.matchers.shouldBe
 class MessagingChannelTest : StringSpec({
     "an unlocked device can use every channel" {
         MessagingChannel.entries.forEach { channel ->
-            isChannelAvailable(isDeviceLocked = false, channel = channel) shouldBe true
+            isChannelAvailable(
+                isDeviceLocked = false, channel = channel, allowSmsWhenLocked = false
+            ) shouldBe true
         }
     }
 
-    "a locked device can still send sms" {
-        isChannelAvailable(isDeviceLocked = true, channel = MessagingChannel.SMS) shouldBe true
+    "a locked device cannot use any channel by default" {
+        MessagingChannel.entries.forEach { channel ->
+            isChannelAvailable(
+                isDeviceLocked = true, channel = channel, allowSmsWhenLocked = false
+            ) shouldBe false
+        }
     }
 
-    "a locked device cannot open another app" {
+    "a locked device can send sms when the user allows it" {
+        isChannelAvailable(
+            isDeviceLocked = true, channel = MessagingChannel.SMS, allowSmsWhenLocked = true
+        ) shouldBe true
+    }
+
+    "a locked device cannot open another app even when sms is allowed" {
         listOf(
             MessagingChannel.WHATSAPP,
             MessagingChannel.TELEGRAM,
             MessagingChannel.SIGNAL,
         ).forEach { channel ->
-            isChannelAvailable(isDeviceLocked = true, channel = channel) shouldBe false
+            isChannelAvailable(
+                isDeviceLocked = true, channel = channel, allowSmsWhenLocked = true
+            ) shouldBe false
         }
     }
 

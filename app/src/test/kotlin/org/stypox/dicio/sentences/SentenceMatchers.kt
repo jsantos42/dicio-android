@@ -2,17 +2,36 @@ package org.stypox.dicio.sentences
 
 import io.kotest.assertions.withClue
 import io.kotest.matchers.floats.shouldBeGreaterThan
-import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.dicio.skill.skill.Specificity
 import org.dicio.skill.standard.StandardRecognizerData
 import org.dicio.skill.standard.StandardScore
 import org.dicio.skill.standard.util.MatchHelper
+import org.stypox.dicio.eval.SkillRanker
 
-// mirror the thresholds SkillRanker uses to accept a skill without falling back
-private const val HIGH_SPECIFICITY_THRESHOLD = 0.85f
-private const val OTHER_SPECIFICITY_THRESHOLD = 0.90f
+/**
+ * The threshold above which [SkillRanker] accepts a skill in the first round in which skills of
+ * this specificity are considered, i.e. even if a skill with a lower specificity matches better.
+ */
+private val Specificity.firstRoundThreshold: Float
+    get() = when (this) {
+        Specificity.HIGH -> SkillRanker.HIGH_THRESHOLD_1
+        Specificity.MEDIUM -> SkillRanker.MEDIUM_THRESHOLD_2
+        Specificity.LOW -> SkillRanker.LOW_THRESHOLD_3
+    }
+
+/**
+ * The threshold above which [SkillRanker] accepts a skill of this specificity in the last round,
+ * when no skill scored well enough in the previous rounds.
+ */
+private val Specificity.lastRoundThreshold: Float
+    get() = when (this) {
+        Specificity.HIGH -> SkillRanker.HIGH_THRESHOLD_3
+        Specificity.MEDIUM -> SkillRanker.MEDIUM_THRESHOLD_3
+        Specificity.LOW -> SkillRanker.LOW_THRESHOLD_3
+    }
 
 fun <T> StandardRecognizerData<T>?.bestMatch(input: String): Pair<StandardScore, T> {
     val data = this.shouldNotBeNull()
@@ -22,12 +41,8 @@ fun <T> StandardRecognizerData<T>?.bestMatch(input: String): Pair<StandardScore,
 
 fun <T> StandardRecognizerData<T>?.shouldMatch(input: String): T {
     val (score, result) = bestMatch(input)
-    val threshold = if (this!!.specificity == Specificity.HIGH)
-        HIGH_SPECIFICITY_THRESHOLD
-    else
-        OTHER_SPECIFICITY_THRESHOLD
     withClue("score of \"$input\" for result $result") {
-        score.scoreIn01Range() shouldBeGreaterThan threshold
+        score.scoreIn01Range() shouldBeGreaterThan this!!.specificity.firstRoundThreshold
     }
     return result
 }
@@ -38,10 +53,14 @@ inline fun <reified R : Any> StandardRecognizerData<*>?.shouldMatchAs(input: Str
 // the matcher keeps the whitespace around captures, the skills trim it
 fun String?.trimmedCapture() = this?.trim()
 
+/**
+ * Asserts that the ranker would not accept [input] for [this] in any round, i.e. not even when no
+ * other skill matches.
+ */
 fun <T> StandardRecognizerData<T>?.shouldNotMatch(input: String) {
     val (score, result) = bestMatch(input)
     withClue("score of \"$input\" for unrelated result $result") {
-        score.scoreIn01Range() shouldBeLessThan HIGH_SPECIFICITY_THRESHOLD
+        score.scoreIn01Range() shouldBeLessThanOrEqual this!!.specificity.lastRoundThreshold
     }
 }
 

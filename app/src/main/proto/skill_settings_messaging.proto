@@ -12,4 +12,6 @@ enum MessagingDefaultChannel {
 
 message SkillSettingsMessaging {
   MessagingDefaultChannel default_channel = 1;
+  // false by default: a locked phone may be in someone else's hands
+  bool allow_sms_when_locked = 2;
 }

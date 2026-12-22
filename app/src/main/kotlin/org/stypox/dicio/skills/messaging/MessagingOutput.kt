@@ -9,14 +9,11 @@ import androidx.compose.ui.unit.dp
 import org.dicio.skill.context.SkillContext
 import org.dicio.skill.skill.InteractionPlan
 import org.dicio.skill.skill.SkillOutput
-import org.dicio.skill.standard.StandardRecognizerData
 import org.stypox.dicio.R
 import org.stypox.dicio.io.graphical.Body
 import org.stypox.dicio.io.graphical.Headline
 import org.stypox.dicio.io.graphical.HeadlineSpeechSkillOutput
-import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.util.RecognizeEverythingSkill
-import org.stypox.dicio.util.RecognizeYesNoSkill
 import org.stypox.dicio.util.getString
 
 sealed interface MessagingOutput : SkillOutput {
@@ -31,7 +28,12 @@ sealed interface MessagingOutput : SkillOutput {
         private val channel: MessagingChannel,
     ) : MessagingOutput, HeadlineSpeechSkillOutput {
         override fun getSpeechOutput(ctx: SkillContext): String =
-            ctx.getString(R.string.skill_messaging_unlock_first, channel.displayName)
+            ctx.getString(R.string.skill_messaging_unlock_first, ctx.viaChannel(channel))
+    }
+
+    data object SmsPermissionMissing : MessagingOutput, HeadlineSpeechSkillOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_messaging_sms_permission_missing)
     }
 
     data class NoCountryCode(
@@ -72,33 +74,34 @@ sealed interface MessagingOutput : SkillOutput {
         }
     }
 
+    /**
+     * Asks to confirm [pending]'s message, or asks again after an unclear answer.
+     */
     class Confirm(
-        private val message: OutgoingMessage,
-        private val yesNoData: StandardRecognizerData<Sentences.UtilYesNo>,
-        private val messageSender: MessageSender,
+        private val pending: PendingMessage,
+        private val dispatcher: MessageDispatcher,
     ) : MessagingOutput {
-        override fun getSpeechOutput(ctx: SkillContext): String = ctx.getString(
-            R.string.skill_messaging_confirm,
-            message.contactName,
-            ctx.viaChannel(message.channel),
-            message.text,
-        )
+        private val message = pending.message
+
+        override fun getSpeechOutput(ctx: SkillContext): String = if (pending.unclearAnswers == 0) {
+            ctx.getString(
+                R.string.skill_messaging_confirm,
+                message.contactName,
+                ctx.viaChannel(message.channel),
+                message.text,
+            )
+        } else {
+            ctx.getString(R.string.skill_messaging_confirm_again)
+        }
 
         override fun getInteractionPlan(ctx: SkillContext): InteractionPlan {
-            val confirmYesNoSkill = object : RecognizeYesNoSkill(MessagingInfo, yesNoData) {
-                override suspend fun generateOutput(
-                    ctx: SkillContext,
-                    inputData: Boolean
-                ): SkillOutput = if (inputData) {
-                    Delivered(message, messageSender.send(ctx.android, message))
-                } else {
-                    Cancelled
-                }
+            val confirmationSkill = SendConfirmationSkill(dispatcher.yesNoData) { answer ->
+                dispatcher.onAnswer(pending, answer)
             }
 
             return InteractionPlan.ReplaceSubInteraction(
                 reopenMicrophone = true,
-                nextSkills = listOf(confirmYesNoSkill),
+                nextSkills = listOf(confirmationSkill),
             )
         }
 
@@ -113,6 +116,8 @@ sealed interface MessagingOutput : SkillOutput {
                     )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+                Body(text = message.number)
+                Spacer(modifier = Modifier.height(4.dp))
                 Body(text = message.text)
             }
         }
@@ -123,13 +128,27 @@ sealed interface MessagingOutput : SkillOutput {
             ctx.getString(R.string.skill_messaging_cancelled)
     }
 
+    data object Expired : MessagingOutput, HeadlineSpeechSkillOutput {
+        override fun getSpeechOutput(ctx: SkillContext): String =
+            ctx.getString(R.string.skill_messaging_expired)
+    }
+
     data class Delivered(
         private val message: OutgoingMessage,
         private val result: SendResult,
     ) : MessagingOutput, HeadlineSpeechSkillOutput {
+        // the message holds private data, keep it out of logs and crash reports
+        override fun toString(): String = "Delivered(channel=${message.channel}, result=$result)"
+
         override fun getSpeechOutput(ctx: SkillContext): String = when (result) {
-            SendResult.SENT ->
-                ctx.getString(R.string.skill_messaging_sent, message.contactName)
+            SendResult.SMS_SENDING ->
+                ctx.getString(R.string.skill_messaging_sending, message.contactName)
+            SendResult.SMS_TOO_LONG ->
+                ctx.getString(R.string.skill_messaging_sms_too_long)
+            SendResult.SMS_UNAVAILABLE ->
+                ctx.getString(R.string.skill_messaging_sms_unavailable)
+            SendResult.SMS_PERMISSION_MISSING ->
+                ctx.getString(R.string.skill_messaging_sms_permission_missing)
             SendResult.CHAT_OPENED -> ctx.getString(
                 R.string.skill_messaging_chat_opened,
                 message.contactName,

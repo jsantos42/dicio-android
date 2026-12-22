@@ -132,17 +132,18 @@ class SkillRanker(
     }
 
     companion object {
-        // various thresholds for different specificity categories (high, medium and low)
+        // various thresholds for different specificity categories (high, medium and low);
+        // internal so that sentence tests can check utterances against the real thresholds
         // first round
-        private const val HIGH_THRESHOLD_1 = 0.85f
+        internal const val HIGH_THRESHOLD_1 = 0.85f
 
         // second round
-        private const val MEDIUM_THRESHOLD_2 = 0.90f
-        private const val HIGH_THRESHOLD_2 = 0.80f
+        internal const val MEDIUM_THRESHOLD_2 = 0.90f
+        internal const val HIGH_THRESHOLD_2 = 0.80f
 
         // third round
-        private const val LOW_THRESHOLD_3 = 0.90f
-        private const val MEDIUM_THRESHOLD_3 = 0.80f
-        private const val HIGH_THRESHOLD_3 = 0.70f
+        internal const val LOW_THRESHOLD_3 = 0.90f
+        internal const val MEDIUM_THRESHOLD_3 = 0.80f
+        internal const val HIGH_THRESHOLD_3 = 0.70f
     }
 }

@@ -1,56 +1,108 @@
 package org.stypox.dicio.skills.messaging
 
+import org.dicio.skill.standard.StandardRecognizerData
+import org.dicio.skill.standard.StandardScore
+import org.dicio.skill.standard.capture.StringCapture
+import org.dicio.skill.standard.util.MatchHelper
 import org.stypox.dicio.sentences.Sentences.Messaging
 
+private val WORD = Regex("[\\p{L}\\d]+")
+
+// tolerates the rounding errors that accumulate when summing word weights
+private const val WEIGHT_TOLERANCE = 0.01f
+
+private const val WHO = "who"
+private const val WHAT = "what"
+private const val APP = "app"
+
 /**
- * When the text of the message contains the separator itself (e.g. "send a message to john saying
- * he keeps saying hi"), the sentences match equally well with the contact ending before any of the
+ * When the text of the message contains a separator (e.g. "send a message to john saying he keeps
+ * saying hi"), the sentences match equally well with the contact ending before any of the
  * separators, and the matcher picks the last one. Contact names rarely contain a separator, so
- * this moves everything after the *first* occurrence of the separator that was matched into the
- * text, regardless of the language.
+ * this makes the contact end before the *first* separator, and everything after it the text.
  *
- * @param input the user input that produced this match; captures are substrings of it
+ * The earliest separator is found by matching ever longer prefixes of the input, which only
+ * contain the earliest separators, so the separators are those that the sentences allow,
+ * compared the way the matcher compares them, in any language.
+ *
+ * @param helper the match helper for the whole user input
  */
-fun Messaging.Send.withTextAfterFirstSeparator(input: String): Messaging.Send {
-    val who = who ?: return this
-    val what = what ?: return this
+fun StandardRecognizerData<Messaging>.scoreWithTextAfterFirstSeparator(
+    helper: MatchHelper,
+): Pair<StandardScore, Messaging> {
+    val (score, match) = score(helper, helper.userInput)
+    val firstSplit = firstSeparatorSplit(helper, score) ?: return Pair(score, match)
+    return Pair(score, firstSplit)
+}
 
-    val whatStart = input.lastIndexOf(what)
-    val whoStart = input.lastIndexOf(who, whatStart - who.length)
-    if (whatStart < 0 || whoStart < 0) {
-        return this
-    }
-    val whoEnd = whoStart + who.length
+/**
+ * The captures of a match that has both a contact and a text.
+ */
+private class Split(
+    val score: StandardScore,
+    val who: StringCapture,
+    val what: StringCapture,
+    val app: StringCapture?,
+) {
+    /**
+     * Where the separator starts, i.e. after the contact, or after the app if it is said after
+     * the contact.
+     */
+    val separatorStart: Int = maxOf(who.end, app?.end ?: who.end)
 
-    // the app is only relevant if it was said between the contact and the text
-    val appRange = app?.let { spokenApp ->
-        input.lastIndexOf(spokenApp, whatStart - spokenApp.length)
-            .takeIf { it >= whoEnd }
-            ?.let { it until it + spokenApp.length }
-    }
-    val appStart = appRange?.first
-    val separatorStart = appRange?.let { it.last + 1 } ?: whoEnd
+    /**
+     * Whether this split of a prefix of the input explains its words at least as well as [other]
+     * explains the whole input, i.e. whether no separator or word was left unmatched to obtain it.
+     */
+    fun isAsCompleteAs(other: Split): Boolean =
+        score.userWeight - score.userMatched <=
+                other.score.userWeight - other.score.userMatched + WEIGHT_TOLERANCE &&
+        score.refWeight - score.refMatched <=
+                other.score.refWeight - other.score.refMatched + WEIGHT_TOLERANCE
+}
 
-    val separator = input.substring(separatorStart, whatStart).trim()
-    if (separator.isEmpty()) {
-        return this
-    }
-    val firstSeparator = wholeWordsRegex(separator)
-        .find(input.substring(whoStart, separatorStart))
-        ?: return this
-    val splitStart = whoStart + firstSeparator.range.first
-    val splitEnd = whoStart + firstSeparator.range.last + 1
+private fun splitOf(score: StandardScore): Split? {
+    val who = score.capture(WHO) ?: return null
+    val what = score.capture(WHAT) ?: return null
+    return Split(score, who, what, score.capture(APP))
+}
+
+private fun StandardScore.capture(name: String): StringCapture? =
+    exploreCapturingGroupsTree(capturingGroups, name) as StringCapture?
+
+private fun StandardRecognizerData<Messaging>.firstSeparatorSplit(
+    helper: MatchHelper,
+    score: StandardScore,
+): Messaging.Send? {
+    val input = helper.userInput
+    val fullSplit = splitOf(score) ?: return null
+
+    // the prefixes end after each word, up to the first word of the text in the full match
+    val firstWordOfTextEnd = WORD.find(input, fullSplit.what.start)?.range?.last?.plus(1)
+        ?: input.length
+    val prefixSplits = WORD.findAll(input, fullSplit.who.start)
+        .map { it.range.last + 1 }
+        .takeWhile { it <= firstWordOfTextEnd }
+        .mapNotNull { prefixEnd -> splitOfPrefix(helper, input.substring(0, prefixEnd)) }
+        .filter { it.isAsCompleteAs(fullSplit) }
+        .toList()
+
+    // the shortest prefix with a text ends right after the first separator, and longer prefixes
+    // with the separator in the same place show how many of the following words still belong to
+    // the separator (e.g. "saying" may be followed by "that")
+    val separatorStart = prefixSplits.firstOrNull()?.separatorStart ?: return null
+    val firstSplit = prefixSplits
+        .filter { it.separatorStart == separatorStart }
+        .maxBy { it.what.start }
 
     return Messaging.Send(
-        who = if (splitStart < whoEnd) input.substring(whoStart, splitStart) else who,
-        what = input.substring(splitEnd),
-        app = when {
-            appStart == null -> app
-            splitStart < appStart -> null // the app was actually part of the text
-            else -> input.substring(appStart, splitStart)
-        },
+        who = input.substring(firstSplit.who.start, firstSplit.who.end),
+        what = input.substring(firstSplit.what.start, fullSplit.what.end),
+        app = firstSplit.app?.let { input.substring(it.start, it.end) },
     )
 }
 
-private fun wholeWordsRegex(words: String): Regex =
-    Regex("(?<![\\p{L}\\d])" + Regex.escape(words) + "(?![\\p{L}\\d])")
+private fun StandardRecognizerData<Messaging>.splitOfPrefix(
+    helper: MatchHelper,
+    prefix: String,
+): Split? = splitOf(score(MatchHelper(helper.parserFormatter, prefix), prefix).first)

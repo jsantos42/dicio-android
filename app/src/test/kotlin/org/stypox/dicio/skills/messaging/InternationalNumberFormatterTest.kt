@@ -1,7 +1,6 @@
 package org.stypox.dicio.skills.messaging
 
 import io.kotest.core.spec.style.StringSpec
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 
@@ -20,17 +19,36 @@ private fun formatterFor(
 ) = InternationalNumberFormatter(countryIsos, fake::format)
 
 class InternationalNumberFormatterTest : StringSpec({
-    "a number with a country code is kept without formatting characters" {
+    "a number with a country code is formatted too" {
+        val fake = FakeE164Formatter(mapOf("GB" to "+442079460958"))
+
+        val number = formatterFor(listOf("gb"), fake).format("+44 (0)20 7946 0958")
+
+        number shouldBe "+442079460958"
+    }
+
+    "a number with a country code that cannot be formatted is kept without formatting characters" {
         val fake = FakeE164Formatter(mapOf())
 
         val number = formatterFor(listOf("pt"), fake).format("+351 (912) 345-678")
 
         number shouldBe "+351912345678"
-        fake.requestedCountries.shouldBeEmpty()
+        fake.requestedCountries shouldContainExactly listOf("PT")
+    }
+
+    "a number with a country code is kept when there is no country to try" {
+        formatterFor(listOf(), FakeE164Formatter(mapOf())).format("+351 912 345 678") shouldBe
+                "+351912345678"
     }
 
     "a number with a country code and invalid characters is rejected" {
         formatterFor(listOf(), FakeE164Formatter(mapOf())).format("+351 912 abc") shouldBe null
+    }
+
+    "a formatted number that is not in E.164 format is rejected" {
+        val fake = FakeE164Formatter(mapOf("PT" to "912345678"))
+
+        formatterFor(listOf("pt"), fake).format("912 345 678") shouldBe null
     }
 
     "the sim country is tried first" {
@@ -60,7 +78,7 @@ class InternationalNumberFormatterTest : StringSpec({
         fake.requestedCountries shouldContainExactly listOf("DE")
     }
 
-    "the locale country is the last fallback" {
+    "the last country is tried when all the others fail" {
         val fake = FakeE164Formatter(mapOf("FR" to "+33612345678"))
 
         val number = formatterFor(listOf("pt", "es", "fr"), fake).format("06 12 34 56 78")

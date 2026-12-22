@@ -2,6 +2,8 @@ package org.stypox.dicio.skills.messaging
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import org.dicio.skill.standard.util.MatchHelper
 import org.stypox.dicio.sentences.Sentences.CurrentTime
 import org.stypox.dicio.sentences.Sentences.Messaging
 import org.stypox.dicio.sentences.Sentences.Notify
@@ -16,10 +18,12 @@ private const val PORTUGUESE = "pt"
 
 private data class Captured(val who: String?, val what: String?, val app: String?)
 
-// applies the same tie-break between separators as MessagingSkill.score
+// splits the text at the first separator like MessagingSkill.score
 private fun captured(language: String, input: String): Captured {
-    val send = Messaging[language].shouldMatchAs<Messaging.Send>(input)
-        .withTextAfterFirstSeparator(input)
+    val data = Messaging[language]
+    data.shouldMatchAs<Messaging.Send>(input)
+    val send = data!!.scoreWithTextAfterFirstSeparator(MatchHelper(null, input)).second
+        .shouldBeInstanceOf<Messaging.Send>()
     return Captured(
         who = send.who.trimmedCapture(),
         what = send.what.trimmedCapture(),
@@ -139,6 +143,41 @@ class MessagingSentencesTest : StringSpec({
                 Captured("joão", "o pedro diz que sim", null)
         portuguese("envia mensagem ao joão pelo telegram dizendo ok dizendo adeus") shouldBe
                 Captured("joão", "ok dizendo adeus", "telegram")
+    }
+
+    "portuguese text containing a longer separator keeps the first contact" {
+        portuguese("envia mensagem ao joão a dizer olá, o pedro está a dizer que vem") shouldBe
+                Captured("joão", "olá, o pedro está a dizer que vem", null)
+    }
+
+    "english text containing a longer separator keeps the first contact" {
+        english("text mary that i will call and tell her that it is late") shouldBe
+                Captured("mary", "i will call and tell her that it is late", null)
+    }
+
+    "english saying that is a single separator" {
+        english("send a message to john saying that i am late") shouldBe
+                Captured("john", "i am late", null)
+    }
+
+    "separators are compared ignoring case like the matcher" {
+        portuguese("manda mensagem ao joão Dizendo oi dizendo tchau") shouldBe
+                Captured("joão", "oi dizendo tchau", null)
+    }
+
+    "portuguese whatsapp message names the app" {
+        val captured = portuguese("manda uma mensagem de whatsapp ao joão a dizer olá")
+
+        Captured(captured.who, captured.what, null) shouldBe Captured("joão", "olá", null)
+        resolveChannel(captured.app, MessagingChannel.SMS) shouldBe
+                ChannelResolution.Resolved(MessagingChannel.WHATSAPP)
+    }
+
+    "english whatsapp message names the app" {
+        val captured = english("send a whatsapp message to john saying hello")
+
+        resolveChannel(captured.app, MessagingChannel.SMS) shouldBe
+                ChannelResolution.Resolved(MessagingChannel.WHATSAPP)
     }
 
     "telephone and notify utterances stay with their skills" {

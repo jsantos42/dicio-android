@@ -1,7 +1,6 @@
 package org.stypox.dicio.skills.messaging
 
 import org.stypox.dicio.util.StringUtils
-import java.text.Normalizer
 
 sealed interface ChannelResolution {
     data class Resolved(val channel: MessagingChannel) : ChannelResolution
@@ -11,9 +10,6 @@ sealed interface ChannelResolution {
      */
     data class Unknown(val spokenApp: String) : ChannelResolution
 }
-
-private val DIACRITICS = Regex("\\p{Mn}+")
-private val WORD_SEPARATORS = Regex("[^\\p{L}\\d]+")
 
 // articles that the user may say before the app name ("app" is not one, see "whats app")
 private val FILLER_WORDS = setOf("the", "o", "a")
@@ -48,9 +44,6 @@ fun resolveChannel(spokenApp: String?, defaultChannel: MessagingChannel): Channe
 }
 
 private fun spokenNameKey(spokenApp: String): String =
-    Normalizer.normalize(StringUtils.removePunctuation(spokenApp), Normalizer.Form.NFD)
-        .replace(DIACRITICS, "")
-        .lowercase()
-        .split(WORD_SEPARATORS)
-        .filter { it.isNotEmpty() && it !in FILLER_WORDS }
+    normalizedWords(StringUtils.removePunctuation(spokenApp))
+        .filter { it !in FILLER_WORDS }
         .joinToString("")

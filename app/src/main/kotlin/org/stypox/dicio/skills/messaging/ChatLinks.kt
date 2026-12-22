@@ -37,4 +37,5 @@ fun encodeQueryValue(value: String): String =
 
 private fun digitsOf(internationalNumber: String): String =
     INTERNATIONAL_NUMBER.matchEntire(internationalNumber)?.groupValues?.get(1)
-        ?: throw IllegalArgumentException("Not a number in E.164 format: $internationalNumber")
+        // the number is private, keep it out of logs and crash reports
+        ?: throw IllegalArgumentException("Not a number in E.164 format")
