@@ -1,0 +1,5 @@
+notifications:
+  - lê|ler|leia|diz|diga|dizes|mostra|mostre me? a|as? minha<s?>? notificaç<ão|ões> (que recebi|tenho)?
+  - (que|quais (são)?)|(qual é) a|as? minha<s?>? notificaç<ão|ões> (que recebi|tenho)?
+  - que|quais notificaç<ão|ões> (é que)? tenho|recebi
+  - tenho alguma|algumas? notificaç<ão|ões> nova<s?>?

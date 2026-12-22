@@ -1,0 +1,7 @@
+stop:
+  - (para<r?>|pare|deixa<r?>|deixe de) ouvir|escutar (a? palavra de ativação)?
+  - desliga<r?>|desligue|silencia<r?>|silencie|desativa<r?>|desative o? microfone
+
+start:
+  - (começa<r?>|comece|volta<r?>|volte a) ouvir|escutar (a? palavra de ativação)?
+  - liga<r?>|ligue|ativa<r?>|ative o? microfone

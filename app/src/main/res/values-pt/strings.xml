@@ -256,4 +256,26 @@
     <string name="about_repository_title">Repositório do código-fonte</string>
     <string name="about_contributing_title">Contribuir</string>
     <string name="about_privacy_title">Política de privacidade</string>
+    <string name="pref_stt_silence_duration_title">Silêncio máximo antes do início da fala</string>
+    <string name="pref_stt_silence_duration_description">Deixar de ouvir após %1$d intervalos de silêncio</string>
+    <string name="skill_notify_message_no_app">A notificação diz %1$s.</string>
+    <string name="skill_notify_message_app">A notificação de %1$s diz %2$s.</string>
+    <string name="skill_sentence_example_notify">Quais são as minhas notificações?</string>
+    <string name="skill_notify_failed">Não foi possível ligar ao serviço de leitura de notificações</string>
+    <string name="skill_notify_no_notifications">Não há notificações</string>
+    <string name="skill_notify_handler_label">Habilidade de notificações do assistente Dicio</string>
+    <string name="skill_name_flashlight">Lanterna</string>
+    <string name="skill_sentence_example_flashlight">Acende a lanterna</string>
+    <string name="skill_flashlight_turned_on">Lanterna acesa</string>
+    <string name="skill_flashlight_turned_off">Lanterna apagada</string>
+    <string name="skill_flashlight_error">Não foi possível controlar a lanterna</string>
+    <string name="about_description">Assistente de voz multilingue, local e livre</string>
+    <string name="about_repository_description">O Dicio é livre e de código aberto, licenciado sob a GPLv3</string>
+    <string name="about_wiki_title">Documentação</string>
+    <string name="about_wiki_description">Procura informações gerais, guias de configuração, dicas de resolução de problemas e mais? Consulte a nossa wiki!</string>
+    <string name="about_wiki_link">https://dicio.stypox.org/</string>
+    <string name="about_issues_title">Encontrou um erro?</string>
+    <string name="about_issues_description">Sinta-se à vontade para pedir novas funcionalidades ou comunicar problemas (lembre-se de anexar os registos)</string>
+    <string name="about_contributing_description">O Dicio é desenvolvido por voluntários de todo o mundo. Também pode ajudar, contribuindo com melhorias de código, traduções e até novas habilidades!</string>
+    <string name="about_privacy_description">O Dicio liga-se a serviços externos apenas quando se espera que uma habilidade o faça, ou para descarregar modelos de aprendizagem automática durante a configuração. Todo o processamento de fala é feito localmente no dispositivo e a maioria das habilidades pode ser usada offline.</string>
 </resources>

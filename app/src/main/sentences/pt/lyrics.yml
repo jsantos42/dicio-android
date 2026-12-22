@@ -1,0 +1,6 @@
+query:
+  - me? mostra<r?>|mostre|procura<r?>|procure|encontra<r?>|encontre|dá|dê|diz|diga me? a letra (da música|canção)|de|da|do? .song.
+  - letra<s?> (da música|canção)|de|da|do? .song.
+  - .song. letra<s?>
+  - canta<r?>|cante (a música|canção)? .song.
+  - (qual é)|que a? música|canção (é essa|esta)? que diz|canta|tem .song.

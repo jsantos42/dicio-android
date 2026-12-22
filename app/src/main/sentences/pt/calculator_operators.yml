@@ -1,0 +1,18 @@
+addition:
+  - mais|(soma<r|do|ndo?>|adiciona<r|do|ndo?> a|com?)
+
+subtraction:
+  - menos|(subtra<i|ir|ído|indo> de|a?)
+
+multiplication:
+  - vezes|(multiplica<r|do|ndo?> por?)
+
+division:
+  - (a? divid<e|ir|ido|indo> por?)|sobre
+
+power:
+  - elevado a? (potência de?)?
+  - na potência de?
+
+square_root:
+  - a? raiz quadrada de|da?

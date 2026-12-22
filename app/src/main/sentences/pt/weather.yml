@@ -1,0 +1,7 @@
+current:
+  - (como|qual) (é que)? (está|é|(vai estar))? o? tempo|clima|(estado do tempo)|(previsão do tempo) (hoje|agora)? (em|no|na|nos|nas|para .where.)?
+  - que tempo (é que)? faz|está (hoje|agora)? (em|no|na|nos|nas .where.)?
+  - tempo|meteorologia|clima|(previsão do tempo) (em|no|na|nos|nas|para? .where.)?
+  - como está (lá fora)|(o dia)
+  - está|faz|(vai estar|fazer) frio|calor|sol|vento|fresco|(a chover)|(bom|mau tempo) (lá fora)|(em|no|na|nos|nas .where.)?
+  - chove|(vai chover) (lá fora)|(em|no|na|nos|nas .where.)?

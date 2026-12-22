@@ -1,0 +1,3 @@
+dial:
+  - liga<r?>|ligue|telefona<r?>|telefone|contacta<r?>|contacte|contata<r?>|contate ao|aos|a|as|((para|pra) o|a|os|as?)|pro? .who.
+  - faz<er?>|faça uma chamada|ligação ao|aos|a|as|((para|pra) o|a|os|as?)|pro? .who.

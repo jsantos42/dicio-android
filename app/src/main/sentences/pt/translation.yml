@@ -1,0 +1,4 @@
+translate:
+  - (podes|pode|podia me?)? traduz<ir|a|es?> me? .query. ((do|da|de .source.)? (para|pra|em o? .target.)?)|(para|pra|em o? .target. do|da|de .source.)
+  - como (é que)? (se diz|escreve)|digo|dizes|escrevo .query. em .target.
+  - qual é? a tradução de .query. (em|para|pra o? .target.)?

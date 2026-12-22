@@ -1,4 +1,4 @@
-Dicio é um <b>assistente de voz</b><i>livre e de código aberto</i> . Ele suporta muitos métodos diferentes <b>funções</b>, entrada/saída, e fornece feedback através <b>fala</b> e <b>graficamente</b> para uma pergunta. Ele usa <a href="https://github.com/alphacep/vosk-api/">Vosk</a> para <i>fala para texto</i>. Tem suporte  <b>multilíngua</b>, e atualmente está disponível em checo, holandês, inglês, francês, alemão, grego, italiano, polonês, russo, esloveno, espanhol, sueco e ucraniano.
+Dicio é um <b>assistente de voz</b><i>livre e de código aberto</i> . Ele suporta muitos métodos diferentes <b>funções</b>, entrada/saída, e fornece feedback através <b>fala</b> e <b>graficamente</b> para uma pergunta. Ele usa <a href="https://github.com/alphacep/vosk-api/">Vosk</a> para <i>fala para texto</i>. Tem suporte  <b>multilíngua</b>, e atualmente está disponível em checo, holandês, inglês, francês, alemão, grego, italiano, polonês, português, russo, esloveno, espanhol, sueco e ucraniano.
 
 
 

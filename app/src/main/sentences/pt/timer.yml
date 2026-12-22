@@ -1,0 +1,12 @@
+set:
+  - temporizador|alarme|cronómetro (de|para)? (daqui a)? .duration.
+  - avisa<r?>|avise me (daqui a)|em|(dentro de) .duration.
+  - põe|pôr|ponha|coloca<r?>|coloque|mete<r?>|meta|define|definir|defina|cria<r?>|crie|inicia<r?>|inicie|começa<r?>|comece|ativa<r?>|ative um|o? temporizador|alarme|cronómetro (de|para|com)? (daqui a)? .duration.? ((chamado|(com o nome)|(de nome)) .name.)?
+
+cancel:
+  - cancela<r?>|cancele|para<r?>|pare|termina<r?>|termine|apaga<r?>|apague|elimina<r?>|elimine|remove<r?>|remova o|os? temporizador<es?>|alarme<s?>|cronómetro<s?> (chamado<s?>|(com o nome)|(de nome)|do|da .name.)?
+  - silencia<r?>|silencie|cala<r?>|cale|desliga<r?>|desligue o|a? temporizador|alarme|toque|som|alerta (chamado|(com o nome)|(de nome)|do|da .name.)?
+
+query:
+  - quanto tempo? (é que)? falta<m?>|resta<m?> (no|ao|(para o)|do)? temporizador|alarme|cronómetro (chamado|(com o nome)|(de nome)|do|da .name.)?
+  - quando (é que)? acaba|termina|toca|expira o temporizador|alarme|cronómetro (chamado|(com o nome)|(de nome)|do|da .name.)?

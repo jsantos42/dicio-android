@@ -2,6 +2,8 @@ package org.stypox.dicio.util
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import org.stypox.dicio.sentences.Sentences
+import org.stypox.dicio.settings.datastore.Language
 
 private fun getLocaleString(locale: String, vararg supportedLocales: String): String {
     return LocaleUtils.resolveLocaleString(
@@ -52,6 +54,16 @@ class LocaleUtilsTest : StringSpec({
         assertLocale("it_it", "it-IT", "it", "it_it")
         assertLocale("it", "it-IT", "it", "fr", "FR_fr")
         assertLocale("it_IT", "it-IT", "it", "it_IT", "fr", "FR_fr")
+    }
+
+    "portuguese variants resolve to the portuguese sentences" {
+        val portugueseFromSetting = Language.LANGUAGE_PT.toString().removePrefix("LANGUAGE_")
+        for (locale in listOf(portugueseFromSetting, "pt", "pt-PT", "pt-BR")) {
+            LocaleUtils.resolveLocaleString(
+                LocaleUtils.parseLanguageCountry(locale),
+                Sentences.languages
+            ) shouldBe "pt"
+        }
     }
 
     "locale should not be found" {

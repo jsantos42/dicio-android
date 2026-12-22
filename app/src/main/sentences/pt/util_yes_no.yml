@@ -1,0 +1,5 @@
+yes:
+  - sim|claro|isso|certo|exato|exatamente|afirmativo|ok|confirmo|confirma|avança|continua|(com certeza)|(pode ser)|(está|tá bem)|(isso mesmo)|(claro que sim)|(vamos lá?) (por favor)|obrigad<o|a>?
+
+no:
+  - (não obrigad<o|a>?)|(nem pensar)|(de maneira|modo nenhum)|(deixa estar)|esquece|cancela<r?>|cancele|para|pare|negativo|basta|(não quero)

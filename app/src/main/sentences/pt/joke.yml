@@ -1,0 +1,5 @@
+command:
+  - me? conta<s|r?>|conte|diz<es?>|diga me? uma|umas|outra|(mais uma) piada<s?>|anedota<s?> (boa<s?>|engraçada<s?>)?
+  - sabes|sabe|conheces|conhece|tens|tem alguma|uma|outra piada|anedota (boa|engraçada)?
+  - quero ouvir uma|outra piada|anedota
+  - me? faz|faça|fazes me? rir
