@@ -227,6 +227,32 @@ class PortugueseSentencesTest : StringSpec({
         yesNo.shouldMatch("cancela") shouldBe UtilYesNo.No
     }
 
+    "answers that send are a yes" {
+        val yesNo = UtilYesNo[PORTUGUESE]
+        listOf(
+            "sim", "envia", "manda", "confirmo", "pode enviar", "está bem", "ok", "sim obrigado",
+            "ok por favor",
+        ).forEach { answer ->
+            yesNo.shouldMatch(answer) shouldBe UtilYesNo.Yes
+        }
+    }
+
+    "negated answers are a no" {
+        val yesNo = UtilYesNo[PORTUGUESE]
+        listOf(
+            "não está bem", "não tá bem", "não pode ser", "agora não", "não envies", "não mandes",
+            "não envie", "não mande", "não é isso", "está mal", "errado",
+        ).forEach { answer ->
+            yesNo.shouldMatch(answer) shouldBe UtilYesNo.No
+        }
+    }
+
+    "thanking alone is not a yes" {
+        val yesNo = UtilYesNo[PORTUGUESE]
+        yesNo.shouldNotMatch("obrigado")
+        yesNo.shouldNotMatch("obrigada")
+    }
+
     "matching ignores missing accents in typed input" {
         CurrentTime[PORTUGUESE].shouldMatch("que horas sao") shouldBe CurrentTime.Query
         Media[PORTUGUESE].shouldMatch("proxima musica") shouldBe Media.Next

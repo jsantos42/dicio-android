@@ -1,5 +1,5 @@
 yes:
-  - sim|claro|isso|certo|exato|exatamente|afirmativo|ok|confirmo|confirma|avança|continua|(com certeza)|(pode ser)|(está|tá bem)|(isso mesmo)|(claro que sim)|(vamos lá?) (por favor)|obrigad<o|a>?
+  - sim|claro|isso|certo|exato|exatamente|afirmativo|ok|confirmo|confirma|avança|continua|envia|envie|manda|mande|(com certeza)|(pode ser)|(pode|podes enviar|mandar)|(está|tá bem)|(isso mesmo)|(claro que sim)|(vamos lá?) (por favor)|obrigad<o|a>?
 
 no:
-  - (não obrigad<o|a>?)|(nem pensar)|(de maneira|modo nenhum)|(deixa estar)|esquece|cancela<r?>|cancele|para|pare|negativo|basta|(não quero)
+  - (não obrigad<o|a>?)|(nem pensar)|(de maneira|modo nenhum)|(deixa estar)|esquece|cancela<r?>|cancele|para|pare|negativo|basta|(não quero)|(não (está|tá) bem)|(não pode ser)|(agora não)|(não envies|mandes|envie|mande)|(não é isso)|(está mal)|errado
