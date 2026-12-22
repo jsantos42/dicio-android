@@ -4,6 +4,7 @@ import org.dicio.skill.standard.StandardRecognizerData
 import org.dicio.skill.standard.StandardScore
 import org.dicio.skill.standard.capture.StringCapture
 import org.dicio.skill.standard.util.MatchHelper
+import org.stypox.dicio.eval.SkillRanker
 import org.stypox.dicio.sentences.Sentences.Messaging
 
 private val WORD = Regex("[\\p{L}\\d]+")
@@ -31,6 +32,10 @@ fun StandardRecognizerData<Messaging>.scoreWithTextAfterFirstSeparator(
     helper: MatchHelper,
 ): Pair<StandardScore, Messaging> {
     val (score, match) = score(helper, helper.userInput)
+    // the prefixes are matched only for inputs that the skill ranker may choose this skill for
+    if (score.scoreIn01Range() <= SkillRanker.lowestChoosableScore(specificity)) {
+        return Pair(score, match)
+    }
     val firstSplit = firstSeparatorSplit(helper, score) ?: return Pair(score, match)
     return Pair(score, firstSplit)
 }

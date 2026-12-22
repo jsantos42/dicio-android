@@ -115,4 +115,24 @@ class SkillRankerTest : StringSpec({
         gotFallback.skill shouldBeSameInstanceAs fallback
         (gotFallback.skill as MockSkill).scoreCalled.shouldBeTrue()
     }
+
+    "a skill scoring the lowest choosable score of its specificity is never chosen" {
+        Specificity.entries.forEach { specificity ->
+            val skill = MockSkill(specificity, SkillRanker.lowestChoosableScore(specificity))
+
+            val ranker = getRanker(MockSkill(Specificity.LOW, 0.0f), skill)
+
+            ranker.getBest(MockSkillContext, INPUT) shouldBe null
+        }
+    }
+
+    "a skill scoring above the lowest choosable score of its specificity is chosen" {
+        Specificity.entries.forEach { specificity ->
+            val fallback = MockSkill(Specificity.LOW, 0.0f)
+            val score = SkillRanker.lowestChoosableScore(specificity) + 0.01f
+            val skill = MockSkill(specificity, score)
+
+            assertRanked(getRanker(fallback, skill), fallback, skill)
+        }
+    }
 })
