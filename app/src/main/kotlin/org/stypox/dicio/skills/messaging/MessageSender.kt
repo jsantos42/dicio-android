@@ -33,6 +33,17 @@ enum class SendResult {
     CHAT_OPENED,
     CHAT_PICKER_OPENED,
     APP_NOT_INSTALLED,
+
+    /**
+     * The chat was opened and the accessibility service will tap send, which happens later.
+     */
+    AUTO_SENDING,
+
+    /**
+     * The chat was opened for the user to tap send, since automatic sending is on but its
+     * accessibility service is disabled.
+     */
+    AUTO_SEND_SERVICE_DISABLED,
 }
 
 fun isTooLongForSms(partCount: Int): Boolean =

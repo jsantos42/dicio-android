@@ -38,6 +38,17 @@ object ChannelMessageSender : MessageSender {
             )
         }
 
+    /**
+     * Opens the Signal chat of [internationalNumber] with an empty input field, since Signal
+     * accepts no text in the link.
+     */
+    fun openEmptySignalChat(context: Context, internationalNumber: String): SendResult =
+        startChatApp(
+            context,
+            viewIntent(signalChatLink(internationalNumber), SIGNAL_PACKAGE),
+            SendResult.CHAT_OPENED,
+        )
+
     private fun sendSms(context: Context, message: OutgoingMessage): SendResult {
         val smsManager = smsManagerOf(context) ?: return SendResult.SMS_UNAVAILABLE
         val parts = smsManager.divideMessage(message.text)

@@ -24,7 +24,7 @@ class MessagingSkill(
     correspondingSkillInfo: SkillInfo,
     private val data: StandardRecognizerData<Messaging>,
     private val yesNoData: StandardRecognizerData<Sentences.UtilYesNo>,
-    private val messageSender: MessageSender,
+    private val messageSenderFor: (SkillSettingsMessaging) -> MessageSender,
 ) : StandardRecognizerSkill<Messaging>(correspondingSkillInfo, data) {
 
     override fun score(ctx: SkillContext, input: String): Pair<Score, Messaging> =
@@ -54,6 +54,7 @@ class MessagingSkill(
             return MessagingOutput.SmsPermissionMissing
         }
 
+        val messageSender = messageSenderFor(settings)
         val dispatcher = MessageDispatcher(
             yesNoData = yesNoData,
             sendMessage = { message -> messageSender.send(android, message) },

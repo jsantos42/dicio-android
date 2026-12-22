@@ -292,6 +292,15 @@
     <string name="pref_messaging_allow_sms_when_locked_summary_on">Anyone who can talk to the locked phone can send SMS to your contacts</string>
     <string name="pref_messaging_allow_sms_when_locked_summary_off">Unlock the phone to send any message</string>
     <string name="pref_messaging_sms_permission">Sending SMS requires this permission: %1$s</string>
+    <string name="skill_messaging_auto_sending">Sending the message to %1$s %2$s</string>
+    <string name="skill_messaging_auto_send_service_disabled">Automatic sending is on but its accessibility service is disabled, so %1$s is open for you to tap send</string>
+    <string name="pref_messaging_auto_send">Send automatically</string>
+    <string name="pref_messaging_auto_send_summary_on">After you confirm a message by voice, an accessibility service taps send in WhatsApp, Telegram and Signal</string>
+    <string name="pref_messaging_auto_send_summary_off">WhatsApp, Telegram and Signal open with the message ready, you tap send</string>
+    <string name="pref_messaging_auto_send_service_disabled">Automatic sending needs the Dicio messaging accessibility service, which is disabled</string>
+    <string name="pref_messaging_auto_send_open_settings">Open settings</string>
+    <string name="messaging_accessibility_service_label">Dicio automatic message sending</string>
+    <string name="messaging_accessibility_service_description">Only acts for a few seconds right after you confirm a message by voice to Dicio. It then checks that WhatsApp, Telegram or Signal shows the chat with the contact you chose and exactly the text you confirmed, and taps send once (in Signal it first types the text). It does nothing in other apps or at other times, and stores nothing it reads. It is used only if \"Send automatically\" is on in the settings of the Messaging skill.</string>
     <string name="about">About</string>
     <string name="about_version">%1$s (%2$d)</string>
     <string name="about_version_copy">Copy version info</string>

@@ -8,6 +8,9 @@ private const val WHATSAPP_CHAT_LINK = "https://wa.me/%s?text=%s"
 // https://core.telegram.org/api/links#phone-number-links
 private const val TELEGRAM_CHAT_LINK = "tg://resolve?phone=%s&text=%s"
 
+// Signal's link to the chat of a number, which takes no text; the "+" is part of the link
+private const val SIGNAL_CHAT_LINK = "sgnl://signal.me/#p/+%s"
+
 private val INTERNATIONAL_NUMBER = Regex("\\+([0-9]{1,15})")
 
 /**
@@ -23,6 +26,13 @@ fun whatsAppChatLink(internationalNumber: String, text: String): String =
  */
 fun telegramChatLink(internationalNumber: String, text: String): String =
     TELEGRAM_CHAT_LINK.format(digitsOf(internationalNumber), encodeQueryValue(text))
+
+/**
+ * @param internationalNumber the number in E.164 format, i.e. "+" followed by up to 15 digits
+ * @throws IllegalArgumentException if [internationalNumber] is not in E.164 format
+ */
+fun signalChatLink(internationalNumber: String): String =
+    SIGNAL_CHAT_LINK.format(digitsOf(internationalNumber))
 
 fun isInternationalNumber(number: String): Boolean =
     INTERNATIONAL_NUMBER.matches(number)

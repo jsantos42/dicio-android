@@ -296,6 +296,15 @@
     <string name="pref_messaging_allow_sms_when_locked_summary_on">Quem puder falar com o telemóvel bloqueado pode enviar SMS aos teus contactos</string>
     <string name="pref_messaging_allow_sms_when_locked_summary_off">Desbloqueia o telemóvel para enviar qualquer mensagem</string>
     <string name="pref_messaging_sms_permission">Enviar SMS requer esta permissão: %1$s</string>
+    <string name="skill_messaging_auto_sending">A enviar a mensagem a %1$s %2$s</string>
+    <string name="skill_messaging_auto_send_service_disabled">O envio automático está ligado mas o seu serviço de acessibilidade está desativado, por isso o %1$s está aberto para tocares em enviar</string>
+    <string name="pref_messaging_auto_send">Enviar automaticamente</string>
+    <string name="pref_messaging_auto_send_summary_on">Depois de confirmares uma mensagem por voz, um serviço de acessibilidade toca em enviar no WhatsApp, no Telegram e no Signal</string>
+    <string name="pref_messaging_auto_send_summary_off">O WhatsApp, o Telegram e o Signal abrem com a mensagem pronta e és tu que tocas em enviar</string>
+    <string name="pref_messaging_auto_send_service_disabled">O envio automático precisa do serviço de acessibilidade de mensagens do Dicio, que está desativado</string>
+    <string name="pref_messaging_auto_send_open_settings">Abrir definições</string>
+    <string name="messaging_accessibility_service_label">Envio automático de mensagens do Dicio</string>
+    <string name="messaging_accessibility_service_description">Só atua durante alguns segundos logo depois de confirmares uma mensagem por voz ao Dicio. Verifica então que o WhatsApp, o Telegram ou o Signal mostram a conversa com o contacto que escolheste e exatamente o texto que confirmaste, e toca em enviar uma vez (no Signal escreve primeiro o texto). Não faz nada noutras aplicações nem noutros momentos e não guarda nada do que lê. Só é usado se \"Enviar automaticamente\" estiver ligado nas definições da habilidade Mensagens.</string>
     <string name="about_description">Assistente de voz multilingue, local e livre</string>
     <string name="about_repository_description">O Dicio é livre e de código aberto, licenciado sob a GPLv3</string>
     <string name="about_wiki_title">Documentação</string>

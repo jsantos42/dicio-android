@@ -1,6 +1,7 @@
 package org.stypox.dicio.skills.messaging
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,9 @@ import org.stypox.dicio.sentences.Sentences
 import org.stypox.dicio.settings.PermissionLine
 import org.stypox.dicio.settings.ui.BooleanSetting
 import org.stypox.dicio.settings.ui.ListSetting
+import org.stypox.dicio.skills.messaging.autosend.AccessibilityServiceLine
+import org.stypox.dicio.skills.messaging.autosend.AndroidAutoSendPhone
+import org.stypox.dicio.skills.messaging.autosend.AutoSendMessageSender
 import org.stypox.dicio.util.PERMISSION_READ_CONTACTS
 import org.stypox.dicio.util.PERMISSION_SEND_SMS
 
@@ -41,14 +45,21 @@ object MessagingInfo : SkillInfo("messaging") {
         rememberVectorPainter(Icons.AutoMirrored.Filled.Message)
 
     // SEND_SMS is not needed for chat apps: it is checked when sending an SMS, and the user can
-    // grant it from the settings below
+    // grant it from the settings below; the same goes for the accessibility service used only for
+    // automatic sending
     override val neededPermissions: List<Permission>
             = listOf(PERMISSION_READ_CONTACTS)
 
     override fun build(ctx: SkillContext): Skill<*>? {
         val data = Sentences.Messaging[ctx.sentencesLanguage] ?: return null
         val yesNoData = Sentences.UtilYesNo[ctx.sentencesLanguage] ?: return null
-        return MessagingSkill(MessagingInfo, data, yesNoData, ChannelMessageSender)
+        return MessagingSkill(MessagingInfo, data, yesNoData) { settings ->
+            AutoSendMessageSender(
+                isAutoSendOn = settings.autoSend,
+                phoneOf = ::AndroidAutoSendPhone,
+                clock = SystemClock::elapsedRealtime,
+            )
+        }
     }
 
     // no need to use Hilt injection here, let DataStore take care of handling the singleton itself
@@ -101,6 +112,31 @@ object MessagingInfo : SkillInfo("messaging") {
                 }
             },
         )
+
+        BooleanSetting(
+            title = stringResource(R.string.pref_messaging_auto_send),
+            descriptionOff = stringResource(R.string.pref_messaging_auto_send_summary_off),
+            descriptionOn = stringResource(R.string.pref_messaging_auto_send_summary_on),
+        ).Render(
+            value = data.autoSend,
+            onValueChange = { autoSend ->
+                scope.launch {
+                    dataStore.updateData { skillSettingsMessaging ->
+                        skillSettingsMessaging.toBuilder()
+                            .setAutoSend(autoSend)
+                            .build()
+                    }
+                }
+            },
+        )
+
+        if (data.autoSend) {
+            AccessibilityServiceLine(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            )
+        }
 
         PermissionLine(
             permissions = listOf(PERMISSION_SEND_SMS),

@@ -15,6 +15,22 @@ class ChatLinksTest : StringSpec({
                 "tg://resolve?phone=351912345678&text=ol%C3%A1"
     }
 
+    "signal link opens the chat of the number with its plus sign" {
+        signalChatLink("+351912345678") shouldBe "sgnl://signal.me/#p/+351912345678"
+    }
+
+    "signal link only accepts numbers in e.164 format" {
+        listOf(
+            "351912345678",
+            "+351 912 345 678",
+            "+351912345678#u/other",
+            "+351912345678/x",
+            "",
+        ).forEach { number ->
+            shouldThrow<IllegalArgumentException> { signalChatLink(number) }
+        }
+    }
+
     "spaces are encoded as %20 and not as plus signs" {
         encodeQueryValue("i am late") shouldBe "i%20am%20late"
     }
