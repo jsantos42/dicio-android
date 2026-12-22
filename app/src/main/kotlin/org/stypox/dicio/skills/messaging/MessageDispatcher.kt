@@ -44,10 +44,16 @@ fun decideSend(
     allowSmsWhenLocked: Boolean,
     elapsedMillis: Long,
 ): SendDecision = when {
-    elapsedMillis > CONFIRMATION_TIMEOUT_MILLIS -> SendDecision.EXPIRED
+    isConfirmationExpired(elapsedMillis) -> SendDecision.EXPIRED
     !isChannelAvailable(isDeviceLocked, channel, allowSmsWhenLocked) -> SendDecision.LOCKED
     else -> SendDecision.SEND
 }
+
+/**
+ * @param elapsedMillis the time passed since the confirmation was asked
+ */
+fun isConfirmationExpired(elapsedMillis: Long): Boolean =
+    elapsedMillis > CONFIRMATION_TIMEOUT_MILLIS
 
 /**
  * Asks the user to confirm messages and sends them once confirmed, checking again at that moment
@@ -66,6 +72,9 @@ class MessageDispatcher(
 ) {
     fun confirm(message: OutgoingMessage): SkillOutput =
         MessagingOutput.Confirm(PendingMessage(message, clock()), this)
+
+    fun isExpired(pending: PendingMessage): Boolean =
+        isConfirmationExpired(clock() - pending.askedAtMillis)
 
     fun onAnswer(pending: PendingMessage, answer: ConfirmationAnswer): SkillOutput =
         when (answer) {

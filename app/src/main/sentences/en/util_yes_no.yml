@@ -1,5 +1,6 @@
 yes:
-  - yes|(for sure)|certainly|(go for it)|affirmative|proceed|continue|(lets|(let s) go)
+  - yes|yeah|yep|ok|okay|sure|(for sure)|certainly|(go for it)|(go ahead)|affirmative|proceed|continue|(lets|(let s) go)
+  - (yes please)|(yes? send it)
 
 no:
   - no|dont|(don t)|(do not)|stop|quit|negative

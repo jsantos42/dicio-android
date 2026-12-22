@@ -95,9 +95,11 @@ sealed interface MessagingOutput : SkillOutput {
         }
 
         override fun getInteractionPlan(ctx: SkillContext): InteractionPlan {
-            val confirmationSkill = SendConfirmationSkill(dispatcher.yesNoData) { answer ->
-                dispatcher.onAnswer(pending, answer)
-            }
+            val confirmationSkill = SendConfirmationSkill(
+                yesNoData = dispatcher.yesNoData,
+                isExpired = { dispatcher.isExpired(pending) },
+                onAnswer = { answer -> dispatcher.onAnswer(pending, answer) },
+            )
 
             return InteractionPlan.ReplaceSubInteraction(
                 reopenMicrophone = true,

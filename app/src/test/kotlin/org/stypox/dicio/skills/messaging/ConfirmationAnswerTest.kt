@@ -2,6 +2,7 @@ package org.stypox.dicio.skills.messaging
 
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import org.stypox.dicio.eval.SkillRanker
 
 class ConfirmationAnswerTest : StringSpec({
     "a yes covering the whole answer sends" {
@@ -47,5 +48,20 @@ class ConfirmationAnswerTest : StringSpec({
 
     "languages without negation words never find one" {
         hasNegationWord("nein", "de") shouldBe false
+    }
+
+    "clear answers are always claimed by the confirmation" {
+        isClaimedAnswer(ConfirmationAnswer.SEND, score = MIN_SEND_CONFIRMATION_SCORE) shouldBe true
+        isClaimedAnswer(ConfirmationAnswer.CANCEL, score = 0.0f) shouldBe true
+    }
+
+    "an unclear answer is claimed only when it plausibly answers the confirmation" {
+        isClaimedAnswer(ConfirmationAnswer.UNCLEAR, score = MIN_PLAUSIBLE_ANSWER_SCORE) shouldBe
+                true
+        isClaimedAnswer(ConfirmationAnswer.UNCLEAR, score = 0.3f) shouldBe false
+    }
+
+    "an unclaimed answer can never be chosen by the ranker" {
+        (MIN_PLAUSIBLE_ANSWER_SCORE <= SkillRanker.HIGH_THRESHOLD_3) shouldBe true
     }
 })
