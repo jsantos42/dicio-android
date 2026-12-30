@@ -1,0 +1,10 @@
+send:
+  # sentences with a text come first: on equal scores the first sentence wins, so the text is
+  # captured whenever there is one (MessagingSkill then splits it at the first separator)
+  - (podes|pode|podia)? envia<r?>|envie|manda<r?>|mande|escreve<r?>|escreva (uma|um)? (mensagem (de texto)?)|sms ((de|do|da|no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)? ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. ((no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)? (a dizer)|dizendo|falando|(que diz)|(com o texto)|(e (diz<e?>|diga) lhe?) que? .what.
+  - (podes|pode|podia)? envia<r?>|envie|manda<r?>|mande (uma|um)? .app. ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. (a dizer)|dizendo|falando|(que diz)|(com o texto)|(e (diz<e?>|diga) lhe?) que? .what.
+  - (podes|pode|podia)? escreve<r?>|escreva ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. ((no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)? (a dizer)|dizendo|falando|(que diz)|(com o texto) que? .what.
+  - (podes|pode|podia)? diz<er?>|diga ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. ((no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)? que .what.
+  - (podes|pode|podia)? envia<r?>|envie|manda<r?>|mande|escreve<r?>|escreva (uma|um)? (mensagem (de texto)?)|sms ((de|do|da|no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)? ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. ((no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)?
+  - (podes|pode|podia)? envia<r?>|envie|manda<r?>|mande (uma|um)? .app. ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who.
+  - (podes|pode|podia)? escreve<r?>|escreva ao|aos|a|as|pro|((para|pra) (o|a|os|as)?) .who. ((no|na|pelo|pela|por|via|(através do|da)|(com o|a?)|(usando o|a?)) .app.)?

@@ -20,6 +20,7 @@ enum Language {
   LANGUAGE_IT = 8; // Italian
   LANGUAGE_NL = 14; // Nederlands
   LANGUAGE_PL = 12; // Polish
+  LANGUAGE_PT = 16; // Portuguese
   LANGUAGE_RU = 9; // Russian
   LANGUAGE_SL = 10; // Slovene
   LANGUAGE_SV = 13; // Swedish

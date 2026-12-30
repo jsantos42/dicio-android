@@ -1,0 +1,5 @@
+turn_on:
+  - liga<r?>|ligue|acende<r?>|acenda|ativa<r?>|ative a|o? lanterna|luz|flash|lâmpada (do telemóvel|telefone|celular)?
+
+turn_off:
+  - desliga<r?>|desligue|apaga<r?>|apague|desativa<r?>|desative a|o? lanterna|luz|flash|lâmpada (do telemóvel|telefone|celular)?

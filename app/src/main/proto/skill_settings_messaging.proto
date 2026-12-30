@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_package = "org.stypox.dicio.skills.messaging";
+option java_multiple_files = true;
+
+enum MessagingDefaultChannel {
+  DEFAULT_CHANNEL_SMS = 0;
+  DEFAULT_CHANNEL_WHATSAPP = 1;
+  DEFAULT_CHANNEL_TELEGRAM = 2;
+  DEFAULT_CHANNEL_SIGNAL = 3;
+}
+
+message SkillSettingsMessaging {
+  MessagingDefaultChannel default_channel = 1;
+  // false by default: a locked phone may be in someone else's hands
+  bool allow_sms_when_locked = 2;
+  // false by default: an accessibility service taps send in the chat apps after the confirmation
+  bool auto_send = 3;
+}

@@ -1,0 +1,2 @@
+query:
+  - pesquisa<r?>|pesquise|procura<r?>|procure|busca<r?>|busque por|sobre? .what. ((na|em)? internet|web)|online?

@@ -1,0 +1,5 @@
+query:
+  - leva<r?>|leve|guia<r?>|guie|navega<r?>|navegue me? (até|para|pra)? a|o|as|os|ao|aos? .where.
+  - (dá|dê|mostra|mostre me?)? (as? direções|indicações)|(o caminho) (até|para|pra)? a|o|as|os|ao|aos? .where.
+  - como (é que)? vou|chego|(se vai|chega)|(posso ir|chegar) (até|para|pra)? a|o|as|os|ao|aos? .where.
+  - onde (é que)? fica|está|é a|o|as|os? .where.

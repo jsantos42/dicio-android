@@ -1,0 +1,17 @@
+play:
+  - toca<r?>|toque|reproduz<ir?>|reproduza|retoma<r?>|retome|play a|o? música|canção|faixa|vídeo|filme|áudio|som|multimédia|reprodução
+  - retoma<r?>|retome|play|(tira<r?>|tire da pausa)
+  - continua<r?>|continue a? tocar|reproduzir (a|o? música|canção|faixa|vídeo|filme|áudio)?
+
+pause:
+  - pausa<r?>|pause|para<r?>|pare|interrompe<r?>|interrompa a|o? música|canção|faixa|vídeo|filme|áudio|som|reprodução
+  - põe|pôr|ponha|coloca<r?>|coloque|mete<r?>|meta (a|o? música|canção|faixa|vídeo|filme|áudio)? em pausa
+
+previous:
+  - (volta<r?>|volte|vai|vá|recua<r?>|recue|passa<r?>|passe|toca<r?>|toque|põe|mete (para|pra)? a|o|ao?)? música|canção|faixa|vídeo|filme|episódio anterior
+  - recua<r?>|recue|retrocede<r?>|retroceda|rebobina<r?>|rebobine
+
+next:
+  - (passa<r?>|passe|salta<r?>|salte|avança<r?>|avance|vai|vá|toca<r?>|toque|põe|mete|pula<r?>|pule (para|pra)? a|o|ao?)? próxim<a|o>|seguinte música|canção|faixa|vídeo|filme|episódio
+  - (passa<r?>|passe|salta<r?>|salte|avança<r?>|avance|vai|vá|toca<r?>|toque|põe|mete|pula<r?>|pule (para|pra)? a|o|ao?)? música|canção|faixa|vídeo|filme|episódio seguinte
+  - passa<r?>|passe|salta<r?>|salte|avança<r?>|avance|pula<r?>|pule (esta|essa|a|o)? música|canção|faixa|vídeo|filme|episódio?

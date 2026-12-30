@@ -5,16 +5,15 @@ import org.dicio.skill.skill.AlwaysBestScore
 import org.dicio.skill.skill.AlwaysWorstScore
 import org.dicio.skill.skill.Score
 import org.dicio.skill.skill.Skill
+import org.dicio.skill.skill.SkillInfo
 import org.dicio.skill.skill.SkillOutput
 import org.dicio.skill.skill.Specificity
 
-import org.dicio.skill.standard.StandardRecognizerData
-import org.stypox.dicio.sentences.Sentences
-
 class ContactChooserIndex internal constructor(
+    correspondingSkillInfo: SkillInfo,
     private val contacts: List<Pair<String, String>>,
-    private val yesNoData: StandardRecognizerData<Sentences.UtilYesNo>,
-) : Skill<Int>(TelephoneInfo, Specificity.HIGH) {
+    private val onChosen: (name: String, number: String) -> SkillOutput,
+) : Skill<Int>(correspondingSkillInfo, Specificity.HIGH) {
 
     override fun score(
         ctx: SkillContext,
@@ -34,10 +33,10 @@ class ContactChooserIndex internal constructor(
     override suspend fun generateOutput(ctx: SkillContext, inputData: Int): SkillOutput {
         if (inputData > 0 && inputData <= contacts.size) {
             val contact = contacts[inputData - 1]
-            return ConfirmCallOutput(contact.first, contact.second, yesNoData)
+            return onChosen(contact.first, contact.second)
         } else {
-            // impossible situation
-            return ConfirmedCallOutput(null)
+            // impossible situation, since AlwaysWorstScore was used above
+            throw RuntimeException("AlwaysWorstScore still triggered generateOutput")
         }
     }
 }

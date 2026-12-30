@@ -65,7 +65,8 @@ fun findInVersionCatalog(versionIdentifier: String): String {
 val includeGitRepos: List<IncludeGitRepo> = listOf(
     IncludeGitRepo(
         name = "dicio-numbers",
-        uri = "https://github.com/Stypox/dicio-numbers",
+        // TODO switch back to Stypox/dicio-numbers once Portuguese support is merged there
+        uri = "https://github.com/jsantos42/dicio-numbers",
         projectPath = ":numbers",
         commit = findInVersionCatalog("dicioNumbers"),
     ),

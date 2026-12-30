@@ -1,0 +1,4 @@
+query:
+  - ((podes|pode|podia me? dizer me?)|(diz|diga me?))? que horas são (agora)?
+  - me? diz|diga|dizes|dá|dê me? as horas
+  - qual é a hora (atual|certa)?

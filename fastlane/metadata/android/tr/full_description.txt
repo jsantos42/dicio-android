@@ -1,4 +1,4 @@
-Dicio, <i>özgür ve açık kaynaklı</i> bir <b>sesli asistandır</b>. Birçok farklı <b>özellik</b> ve girdi/çıktı yöntemi destekler ve bir soruya <b>konuşma</b> ve <b>grafik</b> geri bildirim sağlar. <a href="https://github.com/alphacep/vosk-api/">Vosk</a> kullanarak <i>sesi metne</i> dönüştürür. <b>Birden fazla dil</b> desteğine sahiptir ve şu anda Çekçe, Hollandaca, İngilizce, Fransızca, Almanca, Yunanca, İtalyanca, Lehçe, Rusça, Slovence, İspanyolca, İsveççe, Türkçe ve Ukraynaca dillerinde kullanılabilir.
+Dicio, <i>özgür ve açık kaynaklı</i> bir <b>sesli asistandır</b>. Birçok farklı <b>özellik</b> ve girdi/çıktı yöntemi destekler ve bir soruya <b>konuşma</b> ve <b>grafik</b> geri bildirim sağlar. <a href="https://github.com/alphacep/vosk-api/">Vosk</a> kullanarak <i>sesi metne</i> dönüştürür. <b>Birden fazla dil</b> desteğine sahiptir ve şu anda Çekçe, Hollandaca, İngilizce, Fransızca, Almanca, Yunanca, İtalyanca, Lehçe, Portekizce, Rusça, Slovence, İspanyolca, İsveççe, Türkçe ve Ukraynaca dillerinde kullanılabilir.
 
 Dicio, aşağıdaki konularda soruları yanıtlar:
 <ul>
